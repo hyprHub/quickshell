@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -u
+printf 'HyprHub bildirishnoma diagnostikasi\n'
+if command -v busctl >/dev/null 2>&1; then
+  echo '--- D-Bus org.freedesktop.Notifications egasi ---'
+  busctl --user status org.freedesktop.Notifications 2>&1 | head -n 25 || true
+else
+  echo 'busctl topilmadi'
+fi
+echo '--- Bildirishnoma jarayonlari ---'
+ps -eo pid=,comm=,args= | grep -E 'quickshell|swaync|dunst|mako' | grep -v grep || true
+echo '--- Quickshell oxirgi xatolari ---'
+log="$HOME/.local/state/hyprhub-shell/quickshell.log"
+if [[ -f "$log" ]]; then tail -n 25 "$log"; else echo 'Log fayli yo‘q'; fi
+echo '--- Test ---'
+if command -v notify-send >/dev/null 2>&1; then
+  notify-send -a 'HyprHub Test' -i dialog-information 'Bildirishnoma sinovi' 'Markaziy islandda ko‘rinishi kerak.'
+else
+  echo 'notify-send mavjud emas'; fi

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# One shell per user/session. flock holds the lock while qs runs.
+if ! command -v qs >/dev/null 2>&1; then
+    printf 'Quickshell topilmadi: sudo pacman -S quickshell\n' >&2
+    exit 1
+fi
+runtime="${XDG_RUNTIME_DIR:-/tmp/hyprhub-$UID}"
+mkdir -p "$runtime/hyprhub"
+exec flock -n "$runtime/hyprhub/qs.lock" qs -c hyprhub

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Read-only diagnostics, no loops or external downloads.
+set -u
+printf '\nHyprHub Cooked: diagnostika\n'
+for command in Hyprland quickshell rofi fc-match; do
+  if command -v "$command" >/dev/null 2>&1; then
+    printf '[OK] %s\n' "$command"
+  else
+    printf '[!] %s topilmadi\n' "$command"
+  fi
+done
+if [[ -d /usr/share/icons/Bibata-Modern-Ice/cursors || -d "$HOME/.local/share/icons/Bibata-Modern-Ice/cursors" || -d "$HOME/.icons/Bibata-Modern-Ice/cursors" ]]; then
+  echo '[OK] Bibata Modern Ice'
+else
+  echo '[!] Bibata Modern Ice yo‘q: paru -S bibata-cursor-theme-bin'
+fi
+if command -v fc-match >/dev/null 2>&1; then
+  for font in sans-serif monospace emoji; do
+    printf '%-11s: ' "$font"; fc-match -f '%{family}\n' "$font" | head -1
+  done
+fi
+if command -v hyprctl >/dev/null 2>&1 && [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  echo 'Hyprland konfiguratsiya xatolari:'
+  hyprctl configerrors || true
+else
+  echo 'Hyprland sessiyasi aniqlanmadi; konfiguratsiya xatolarini sessiya ichida tekshiring.'
+fi
+if command -v powerprofilesctl >/dev/null 2>&1; then
+    printf 'Power rejimi: '; powerprofilesctl get 2>&1 || true
+fi
+printf 'Lua fayli: %s\n' "$HOME/.config/hypr/hyprland.lua"
