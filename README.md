@@ -1,127 +1,128 @@
 # HyprHub Shell 3.1.2
 
-Quickshell / Hyprland uchun yagona UI: Apple/native temalar, L/R panellar,
-markaziy island, fon ilovalari, taymer, bildirishnomalar va ish stoli vidjetlari.
+A unified UI layer for Quickshell / Hyprland: Apple/native themes, left/right panels,
+a central island, background apps, timers, notifications, and desktop widgets.
 
-## 3.1.2 — Power menyu ikonlari
+## 3.1.2 — Power Menu Icons
 
-Lock / moon / log-out / rotate-cw / power — har bir amalga mos alohida Lucide
-ikon. Restartdagi settings va logoutdagi power belgisi almashtirildi. Barcha
-ikonlar 30px va to‘liq opacity; tanlanmagan holatda ham aniq ko‘rinadi.
-Amallar va klaviatura shortcutlari saqlangan.
+Lock / moon / log-out / rotate-cw / power — each action now has its own dedicated Lucide
+icon. The settings icon on restart and the power icon on logout have been swapped to their
+correct counterparts. All icons are 30 px with full opacity and remain clearly visible
+even when not selected. Actions and keyboard shortcuts are preserved.
 
-## 3.1.1 — Faqat nuqta
+## 3.1.1 — Dot Only
 
-O‘ng faollik tugmasida endi bitta 6px rangli nuqta: fon, chegara, sensor ikonlari
-va son yo‘q. Bosish maydoni 25×26px, bitta umumiy menyu saqlangan. Faol kamera
-yashil, mikrofon to‘q sariq, joylashuv ko‘k; bir nechta sensor ishlasa shu
-ustuvorlikda bitta rang ko‘rinadi, to‘liq ro‘yxat menyuda. Bo‘sh holat kulrang;
-tekshiruv cheklanganida ogohlantirish rangi chiqadi.
+The right activity button now shows a single 6 px colored dot — no background, border,
+sensor icons, or counts. The tap area is 25×26 px and a single shared menu is retained.
+Active camera = green, microphone = amber, location = blue; when multiple sensors are
+active, the highest-priority color is shown and the full list appears in the menu.
+Idle state = gray; a warning color appears when the check is restricted.
 
-## 3.1.0 — Yagona faollik menyusi
+## 3.1.0 — Unified Activity Menu
 
-O‘ng islanddagi `^` o‘rnida ixcham faollik pill’i. Bosish bilan mikrofon,
-kamera, joylashuv va fon ilovalari bitta menyuda ochiladi. Mikrofon — to‘q sariq,
-kamera — yashil, joylashuv — ko‘k. Ilova nomi va mavjud bo‘lsa PID ko‘rsatiladi.
-Faollik tugaganda belgi yo‘qoladi; fon ilovalari soni qoladi. Markaziy islanddagi
-alohida privacy dot olib tashlandi. Apple kontrast tuzatishlari saqlangan.
+A compact activity pill replaces the `^` button on the right island. Tapping it opens
+a single menu for microphone, camera, location, and background apps. Microphone =
+amber, camera = green, location = blue. The app name and PID (if available) are shown.
+The indicator disappears when activity ends; background app count remains. The separate
+privacy dot on the central island has been removed. Apple contrast corrections are
+preserved.
 
-Aniqlash chegaralari:
+Detection limits:
 
-- `pw-dump`: ishlayotgan, faol link bilan bog‘langan PipeWire capture streamlari.
-  Musiqa ijrosi/output monitor mikrofon hisoblanmaydi; screen share kamera emas.
-- `/proc`: shu foydalanuvchining `/dev/videoN` ochgan processlari. Bu holat
-  “kamera qurilmasi ochiq” deb belgilanadi; kadr olinayotgani tasdiqlanmaydi.
-  Broker orqali ishlagan ilova nomi PipeWire metadata orqali olinadi; kernel FD
-  tekshiruvi ayrim hollarda brokerning o‘zini ko‘rsatishi mumkin.
-- GeoClue: faqat mavjud xizmatning InUse/Active/DesktopId holatlari. Agent,
-  yangi location client yoki permission yaratilmaydi, koordinatalar so‘ralmaydi.
-  GeoClue orqali o‘tmaydigan IP/browser/ilova ichki geolokatsiyasi aniqlanmaydi.
-  Ilova nomi cheklansa, faol holat saqlanadi va nom mavjud emasligi ko‘rsatiladi.
-- Permission, CLI yoki service yetishmasa “tekshirib bo‘lmadi” ko‘rsatiladi;
-  bu holat “hech kim ishlatmayapti” degani emas. Eskirgan snapshot belgilanadi.
-- Bir vaqtda faqat bitta read-only probe. Odatda 2.5 soniya oralig‘ida tekshiradi;
-  band xizmatlarda natija kechikishi mumkin. Polling to‘liq xavfsizlik auditi emas.
+- **pw-dump**: running PipeWire capture streams linked to an active sink.
+  Music playback / output monitors are not counted as microphone; screen share is not camera.
+- **/proc**: processes owned by the current user that have `/dev/videoN` open. This state
+  is labeled "camera device open" — it does not confirm that frames are being captured.
+  App name is resolved via PipeWire metadata when the app goes through a broker; the kernel
+  FD check may show the broker itself in some cases.
+- **GeoClue**: only the InUse / Active / DesktopId states of an existing service. No agent,
+  location client, or permission is created; no coordinates are requested. IP/browser/in-app
+  geolocation that bypasses GeoClue is not detected. If the app name is restricted, the
+  active state is preserved and "name unavailable" is shown.
+- If a permission, CLI, or service is missing, "unable to check" is shown — this does **not**
+  mean nobody is using it. Stale snapshots are labeled.
+- Only one read-only probe runs at a time. Polling interval is typically 2.5 s; results may
+  be delayed on busy services. Polling is not a full security audit.
 
-## 3.0.1 — Apple ranglari va ikonlar
+## 3.0.1 — Apple Colors & Icons
 
-Apple rejimidagi faol L/R tugmalarda ikon va matn fon rangiga qarab qora/oq
-kontrast oladi. Faol bo‘lmagan holatlar neytral. SVGlar rang bilan bevosita
-chiziladi; ikon ko‘rinishi MultiEffect layer shaderiga bog‘liq emas.
-Apple/native rejimlarida besh faol rang bo‘yicha real Qt piksel sinovi qo‘shildi.
+Active L/R buttons in Apple mode get black or white contrast for icon and label text based
+on the background color. Inactive states remain neutral. SVGs are drawn with direct color;
+icon appearance does not depend on a MultiEffect layer shader.
+Real Qt pixel tests for five active colors were added for both Apple and native modes.
 
-## Oson o‘rnatish
+## Quick Install
 
-Arxivni oching, ichidagi `HyprHub-Quickshell-v3.1.2` papkasida terminal ochib:
+Extract the archive, open a terminal inside the `HyprHub-Quickshell-v3.1.2` folder, and run:
 
 ```bash
 bash setup.sh --desktop-look
 ```
 
-Oddiy foydalanuvchi sifatida ishlating. O‘rnatuvchi shellni zaxiralaydi, yangi
-fayllarni ko‘chiradi, mavjud shortcutlarni saqlab integratsiya qiladi va Wayland
-sessiyasida shu shellni qayta boshlaydi. `sudo` yoki paket yuklash talab qilmaydi.
-Kerakli dasturlar oldindan o‘rnatilgan bo‘lishi kerak: Quickshell, Hyprland,
-PipeWire/WirePlumber, NetworkManager va Python 3. SFX uchun `pw-play` yoki `paplay`.
+Run as a regular user. The installer backs up your existing shell, copies new files, preserves
+existing shortcuts and integrates them, then restarts the shell in the current Wayland session.
+No `sudo` or package downloads required.
+Prerequisites must already be installed: Quickshell, Hyprland, PipeWire/WirePlumber,
+NetworkManager, and Python 3. For SFX: `pw-play` or `paplay`.
 
-Faqat shellni yangilash: `bash setup.sh`. Tekshirish: `bash setup.sh --check`.
-Qayta boshlamaslik: `--no-restart`; shortcutlarni qo‘shmaslik: `--skip-shortcuts`.
+Shell-only update: `bash setup.sh`. Check mode: `bash setup.sh --check`.
+Skip restart: `--no-restart`. Skip shortcuts: `--skip-shortcuts`.
 
-## Shriftlar va ikonlar
+## Fonts & Icons
 
-- Inter asosida **HyprHub Sans**, JetBrains Mono asosida **HyprHub Mono**.
-- To‘rttadan og‘irlik va alohida **HyprHub Symbols**: jami 9 tayyor shrift.
-- 196 eski glyph chaqiruvi Lucide konturlariga moslashtirilgan; Nerd Font kerak emas.
-- UI SVG ikonlari bitta registry orqali boshqariladi. Apple/native, L/R panellar,
-  menyular va GTAVI matnlari yagona font tizimidan foydalanadi.
+- **HyprHub Sans** (based on Inter) and **HyprHub Mono** (based on JetBrains Mono).
+- Four weights each plus **HyprHub Symbols** — 9 ready-to-use font files in total.
+- 196 legacy glyph calls mapped to Lucide outlines; Nerd Fonts not required.
+- UI SVG icons are managed through a single registry. Apple/native modes, L/R panels,
+  menus, and text all share the same font system.
 
-`--desktop-look` foydalanuvchining GTK 3/4, qt5ct/qt6ct va fontconfig profiliga
-HyprHub shriftlari va Lucide boshqaruv ikonlarini qo‘llaydi. Ilova logotiplari
-Papirus-Dark/Adwaita/hicolor merosi orqali olinadi. Qt ilovasi qt5ct/qt6ct platform
-integratsiyasidan foydalanishi kerak; o‘z temasini boshqaradigan ilovalar alohida
-sozlanadi. Dasturlarni qayta oching. Kursor va wallpaper bu profilga kirmaydi.
+`--desktop-look` applies HyprHub fonts and Lucide control icons to the user's GTK 3/4,
+qt5ct/qt6ct, and fontconfig profile. App logos are resolved via Papirus-Dark / Adwaita /
+hicolor fallback. Qt apps must use the qt5ct/qt6ct platform integration; apps that manage
+their own theme require separate configuration. Restart open apps after applying.
+Cursor and wallpaper are not part of this profile.
 
-Profil oldingi fayllarning aniq nusxasini saqlaydi; o‘rnatishda chiqarilgan
-`backup` manzilini quyidagiga bering:
+The profile saves an exact backup of the previous files. To restore, pass the `backup`
+path printed at install time:
 
 ```bash
-python3 ~/.config/quickshell/scripts/system_appearance.py restore BACKUP_MANZILI
+python3 ~/.config/quickshell/scripts/system_appearance.py restore BACKUP_PATH
 ```
 
-## Ovozlar
+## Sounds
 
-18 original qisqa WAV paket ichida. Tashqi tovush papkasi kerak emas.
-Settings → Sound: umumiy ovoz/volume, UI ovozlari, bildirishnoma ovozlari va sinash.
-Bildirishnomalar DNDga amal qiladi; taymer ovozi alohida volume bilan boshqariladi.
-Bosish/panel ovozlari cheklangan; har tugma yozilganda ovoz yo‘q. Bir vaqtda
-ko‘pi bilan bitta UI va bitta alert player ishlaydi, navbat yig‘ilmaydi.
-Taymer takrori dismiss/mute bilan to‘xtaydi va 10 daqiqalik maksimal chegaraga ega.
+18 original short WAVs bundled. No external sound folder required.
+Settings → Sound: master volume, UI sounds, notification sounds, and a test button.
+Notifications respect DND; timer sound has its own independent volume.
+Click/panel sounds are rate-limited — no sound fires on every keystroke. At most one
+UI player and one alert player run simultaneously; no queue builds up.
+Timer repeat is stopped by dismiss/mute and has a 10-minute hard cap.
 
-## Qayta ko‘rilgan besh bosqich
+## Five Reviewed Areas
 
-1. Diagnostika: `~/.local/bin/hyprhub-shell diagnose` — chegaralangan, read-only
-   tekshiruv va mahalliy JSON hisobot. U hardware sinovini avtomatlashtirmaydi.
-2. Bundled xizmatlar: wallpaper/thumbnail, clipboard, git, idle, printing va
-   recorder helperlari paket ichida; tashqi CLIlar `doctor` orqali tekshiriladi.
-3. Fon ilovalari: o‘ng faollik menyusida SystemTray ro‘yxati/grid, ochish va native
-   menyu. Telegramda “Close to tray” yoqilishi kerak; bu barcha Linux processlari
-   ro‘yxati emas. Oldindan mavjud tray ilovalari qayta e’lon qilinmaydi.
-4. Resurslar: reduced motion, yashirin panel monitoringini cheklash, hodisaga
-   asoslangan yangilanishlar, sekinroq fallback polling; tarmoq indikatoriga opt-in.
-5. Tiklash: Settings → Maintenance’da settings export/import, undo va shell
-   rollback. Importdan oldin snapshot; history va maxfiy fayllar eksport qilinmaydi.
+1. **Diagnostics**: `~/.local/bin/hyprhub-shell diagnose` — restricted, read-only check
+   with a local JSON report. It does not automate hardware testing.
+2. **Bundled services**: wallpaper/thumbnail, clipboard, git, idle, printing, and recorder
+   helpers are included; external CLIs are verified via `doctor`.
+3. **Background apps**: right activity menu shows a SystemTray list/grid with open and
+   native-menu actions. Telegram requires "Close to tray" enabled; this is not a full Linux
+   process list. Pre-existing tray apps are not re-announced.
+4. **Resources**: reduced motion, restricted hidden-panel monitoring, event-driven updates,
+   slower fallback polling; network indicator is opt-in.
+5. **Recovery**: Settings → Maintenance for settings export/import, undo, and shell rollback.
+   Snapshot taken before import; history and private files are not exported.
 
-Video yozish `wf-recorder`, wallpaper `swww`, printer CUPS/Poppler orqali.
-Qo‘shimcha vositalar kerak bo‘lmasa mos funksiyani ishlatmaslik mumkin.
+Video recording via `wf-recorder`, wallpaper via `swww`, printing via CUPS/Poppler.
+Features can be left unused if the optional dependency is not installed.
 
-## Tekshirish
+## Verification
 
-`bash verify.sh` offline regressiyalarni ishga tushiradi. QML sintaksisi va
-binding tekshiruvi uchun Qt `qmlformat`/`qmllint`, JS uchun Node.js kerak.
-Ixtiyoriy Qt test: `RUN_QT_THEME_TESTS=1 bash verify.sh` (PySide6).
-Natijalar va cheklovlar `VALIDATION.md`; laptop sinovi `SMOKE-TEST-UZ.md`.
-`preview/` rasmlari mahalliy komponent namunalari, desktop screenshotlari emas.
+`bash verify.sh` runs offline regression tests. Qt `qmlformat`/`qmllint` are required for
+QML syntax and binding checks; Node.js is required for JS checks.
+Optional Qt test: `RUN_QT_THEME_TESTS=1 bash verify.sh` (requires PySide6).
+Results and known limitations: `VALIDATION.md`. Laptop smoke test: `SMOKE-TEST-UZ.md`.
+Images in `preview/` are local component samples, not desktop screenshots.
 
-Font/SVG manbalari, aniq versiya va hashlar `assets/fonts/SOURCES.json`da.
-Inter/JetBrains Mono — OFL, Lucide — ISC. Hosila fontlar qayta nomlangan;
-upstream litsenziyalar va mavjud loyiha mualliflik yozuvlari saqlangan.
+Font/SVG sources, exact versions, and hashes: `assets/fonts/SOURCES.json`.
+Inter/JetBrains Mono — OFL. Lucide — ISC. Derived fonts are renamed;
+upstream licenses and existing project attribution notices are preserved.
