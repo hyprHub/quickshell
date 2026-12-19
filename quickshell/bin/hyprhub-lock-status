@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# HyprHub Shell — clean status strings for hyprlock labels
+# Repository: https://github.com/hyprHub/quickshell.git
+
+part="${1:-date}"
+
+uz_date() {
+    local wday day month
+    wday="$(date +%u)"
+    day="$(date +%-d)"
+    month="$(date +%-m)"
+
+    local wname mname
+    case "$wday" in
+        1) wname="Dushanba" ;;
+        2) wname="Seshanba" ;;
+        3) wname="Chorshanba" ;;
+        4) wname="Payshanba" ;;
+        5) wname="Juma" ;;
+        6) wname="Shanba" ;;
+        7) wname="Yakshanba" ;;
+        *) wname="" ;;
+    esac
+
+    case "$month" in
+        1)  mname="yanvar" ;;
+        2)  mname="fevral" ;;
+        3)  mname="mart" ;;
+        4)  mname="aprel" ;;
+        5)  mname="may" ;;
+        6)  mname="iyun" ;;
+        7)  mname="iyul" ;;
+        8)  mname="avgust" ;;
+        9)  mname="sentabr" ;;
+        10) mname="oktabr" ;;
+        11) mname="noyabr" ;;
+        12) mname="dekabr" ;;
+        *)  mname="" ;;
+    esac
+
+    if [ -n "$wname" ] && [ -n "$mname" ]; then
+        printf '%s, %s-%s\n' "$wname" "$day" "$mname"
+    else
+        date '+%A, %d %B'
+    fi
+}
+
+battery_info() {
+    local bat cap status
+    for bat in /sys/class/power_supply/BAT*; do
+        [ -d "$bat" ] || continue
+        cap="$(cat "$bat/capacity" 2>/dev/null || true)"
+        status="$(cat "$bat/status" 2>/dev/null || true)"
+        [ -n "$cap" ] || continue
+        if [ "$status" = "Charging" ]; then
+            printf 'Batareya %s%% (quvvatlanmoqda)\n' "$cap"
+        else
+            printf 'Batareya %s%%\n' "$cap"
+        fi
+        return 0
+    done
+    return 0
+}
+
+case "$part" in
+    date)    uz_date ;;
+    battery) battery_info ;;
+    *)       exit 2 ;;
+esac

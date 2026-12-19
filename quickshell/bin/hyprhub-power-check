@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Safe, read-only diagnostics for Arch Linux power profile service.
+set -uo pipefail
+printf 'HyprHub — energiya rejimlari diagnostikasi\n'
+if ! command -v powerprofilesctl >/dev/null 2>&1; then
+  printf 'XATO: powerprofilesctl topilmadi. sudo pacman -S power-profiles-daemon\n'
+  exit 1
+fi
+printf '\nXizmat holati:\n'
+systemctl --no-pager --full status power-profiles-daemon.service 2>&1 | head -n 22 || true
+printf '\nMavjud rejimlar:\n'
+powerprofilesctl list 2>&1 || true
+printf '\nFaol rejim:\n'
+powerprofilesctl get 2>&1 || true
+printf '\nKonflikt bo‘lishi mumkin bo‘lgan xizmatlar:\n'
+for unit in tlp.service tuned.service tuned-ppd.service; do
+  if systemctl --quiet is-active "$unit"; then printf 'FAOL: %s\n' "$unit"; fi
+done
+printf '\nOxirgi servis xabarlari:\n'
+journalctl -u power-profiles-daemon.service -b -n 15 --no-pager 2>&1 || true

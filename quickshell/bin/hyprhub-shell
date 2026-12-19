@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell"
+[[ -f "$CONFIG/shell.qml" ]] || { echo "Missing: $CONFIG/shell.qml" >&2; exit 1; }
+
+# Ensure Quickshell (Qt6 Wayland) inherits the user's selected cursor theme/size on launch.
+load_cursor_env() {
+  local state="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprhub-cursor.json"
+  local theme="${XCURSOR_THEME:-}"
+  local size="${XCURSOR_SIZE:-}"
+  if [[ -f "$state" ]]; then
+    local parsed
+    parsed="$(python3 - "$state" << 'PY' 2>/dev/null || true
+import json, sys
+try:
+    d = json.loads(open(sys.argv[1], encoding="utf-8").read())
+    t = str(d.get("theme", "")).strip()
+    s = int(d.get("size", 24))
+    if t and 16 <= s <= 64:
+        print(t)
+        print(s)
+except Exception:
+    pass
+PY
+)"
+    if [[ -n "$parsed" ]]; then
+      theme="$(printf '%s\n' "$parsed" | sed -n '1p')"
+      size="$(printf '%s\n' "$parsed" | sed -n '2p')"
+    fi
+  fi
+  if [[ -z "$theme" ]] && command -v gsettings >/dev/null 2>&1; then
+    theme="$(gsettings get org.gnome.desktop.interface cursor-theme 2>/dev/null | tr -d "'\"")"
+  fi
+  if [[ -z "$size" ]] && command -v gsettings >/dev/null 2>&1; then
+    size="$(gsettings get org.gnome.desktop.interface cursor-size 2>/dev/null | tr -dc '0-9')"
+  fi
+  local has_hyprcursor=0
+  if [[ -n "$theme" && "$theme" != "default" ]]; then
+    export XCURSOR_THEME="$theme"
+    for root_dir in "$HOME/.icons" "${XDG_DATA_HOME:-$HOME/.local/share}/icons" /usr/local/share/icons /usr/share/icons; do
+      if [[ -f "$root_dir/$theme/manifest.hl" ]]; then
+        has_hyprcursor=1
+        break
+      fi
+    done
+    if (( has_hyprcursor == 1 )); then
+      export HYPRCURSOR_THEME="$theme"
+    else
+      unset HYPRCURSOR_THEME
+    fi
+  fi
+  if [[ -n "$size" ]]; then
+    export XCURSOR_SIZE="$size"
+    if (( has_hyprcursor == 1 )); then
+      export HYPRCURSOR_SIZE="$size"
+    else
+      unset HYPRCURSOR_SIZE
+    fi
+  fi
+}
+
+case "${1:-start}" in
+  doctor) exec python3 "$CONFIG/scripts/doctor.py" ;;
+  diagnose) exec python3 "$CONFIG/scripts/runtime_probe.py" --config "$CONFIG" --save ;;
+  record) shift; if (( $# == 0 )); then set -- toggle; fi; exec python3 "$CONFIG/scripts/recorder.py" "$@" ;;
+  rollback) shift; exec python3 "$CONFIG/scripts/rollback.py" "${1:-list}" "$CONFIG" "${@:2}" ;;
+esac
+QS="$(command -v quickshell || command -v qs || true)"
+[[ -n "$QS" ]] || { echo 'Missing: quickshell' >&2; exit 1; }
+case "${1:-start}" in
+  start)
+    load_cursor_env
+    exec "$QS" -p "$CONFIG" --no-duplicate --daemonize ;;
+  stop) exec "$QS" kill -p "$CONFIG" ;;
+  restart)
+    # Scope the stop to this exact configuration; never kill other shells.
+    "$QS" kill -p "$CONFIG" || true
+    sleep 0.3
+    load_cursor_env
+    exec "$QS" -p "$CONFIG" --no-duplicate --daemonize ;;
+  status) exec "$QS" list -p "$CONFIG" ;;
+  logs) exec "$QS" log -p "$CONFIG" ;;
+  debug)
+    load_cursor_env
+    exec "$QS" -p "$CONFIG" --no-duplicate -v ;;
+  settings) exec "$QS" ipc -p "$CONFIG" call hyprhubSettings open ;;
+  *) echo 'Usage: hyprhub-shell {start|stop|restart|status|logs|debug|settings|doctor|diagnose|record|rollback}' >&2; exit 2 ;;
+esac

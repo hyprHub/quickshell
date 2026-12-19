@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# HyprHub: read the active Linux backlight and ask brightnessctl to adjust it.
+set -euo pipefail
+shopt -s nullglob
+pick() {
+  local path name max score chosen='' best=-1
+  for path in "${HYPRHUB_BACKLIGHT_ROOT:-/sys/class/backlight}"/*; do
+    [[ -r "$path/max_brightness" && -r "$path/brightness" ]] || continue
+    read -r max < "$path/max_brightness"
+    [[ "$max" =~ ^[0-9]+$ && "$max" -gt 0 ]] || continue
+    name=${path##*/}; score=1
+    case "$name" in
+      intel_backlight|amdgpu_bl*|nvidia_*|*backlight) score=3 ;;
+      acpi_video*) score=0 ;;
+    esac
+    if ((score > best)); then chosen=$path; best=$score; fi
+  done
+  [[ -n "$chosen" ]] || return 1
+  printf '%s\n' "$chosen"
+}
+status() {
+  local device="$1" now maximum
+  read -r maximum < "$device/max_brightness"
+  # The writable brightness attribute tracks the user-requested level.
+  # Some Intel ACPI drivers report actual_brightness asynchronously, giving
+  # a stale 100% readback while the panel is still adjusting.
+  read -r now < "$device/brightness"
+  if [[ ! "$now" =~ ^[0-9]+$ && -r "$device/actual_brightness" ]]; then
+    read -r now < "$device/actual_brightness"
+  fi
+  [[ "$now" =~ ^[0-9]+$ && "$maximum" =~ ^[0-9]+$ && "$maximum" -gt 0 ]] || exit 1
+  ((now > maximum)) && now=$maximum
+  printf '%s,%d,%d,%d%%\n' "${device##*/}" "$now" "$maximum" "$(( (100 * now + maximum / 2) / maximum ))"
+}
+device=$(pick) || { echo 'Backlight qurilmasi topilmadi' >&2; exit 1; }
+case "${1:-status}" in
+ status) status "$device" ;;
+ set)
+   [[ "${2:-}" =~ ^[0-9]{1,3}$ ]] || { echo 'Foiz 1..100 bo‘lishi kerak' >&2; exit 2; }
+   n=$2; ((n<1)) && n=1; ((n>100)) && n=100
+   brightnessctl -q -d "${device##*/}" set "${n}%"
+   status "$device"
+   ;;
+ *) echo 'Foydalanish: hyprhub-backlight [status|set 1..100]' >&2; exit 2 ;;
+esac

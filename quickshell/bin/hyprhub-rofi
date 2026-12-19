@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Compatibility shim: only one app search instance, owned by Quickshell.
+set -euo pipefail
+case "${1:-apps}" in
+  apps|run|grid|list) exec hyprctl dispatch global quickshell:launcher ;;
+  *) echo 'HyprHub: app search lives in Quickshell (Super+D).' >&2; exit 2 ;;
+esac

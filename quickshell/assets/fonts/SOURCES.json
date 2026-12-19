@@ -1,0 +1,15 @@
+{
+  "lucide_version": "1.61.0",
+  "lucide_tarball": "https://registry.npmjs.org/lucide-static/-/lucide-static-1.61.0.tgz",
+  "fonts": {
+    "Inter": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf",
+    "JetBrains Mono": "https://raw.githubusercontent.com/google/fonts/main/ofl/jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf"
+  },
+  "sha256": {
+    "Lucide.ttf": "0b98954b05aba6a770306609847f2d2194395ab225288346c7841a4a50ce2300",
+    "Inter-Variable.ttf": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+    "lucide-info.json": "c2bdbf23da369bcdfd5743bb9cd42ff59b3d43e95fe61f9abb6ad43841a52ed9",
+    "JetBrainsMono-Variable.ttf": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+    "visual-map.json": "4f67ef8a1af03407e07452be3c41f802d225b4279541814142cfe742709c903e"
+  }
+}

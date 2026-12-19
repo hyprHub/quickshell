@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""HyprHub desktop USB hotplug notifications. User-level, event-driven, no root."""
+from __future__ import annotations
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+APP = "HyprHub USB"
+CONNECTED = "USB qurilma ulandi"
+DISCONNECTED = "USB qurilma uzildi"
+
+
+def is_device(event: dict[str, str]) -> bool:
+    """Ignore USB interfaces, hubs' child interfaces and unrelated block events."""
+    return (event.get("SUBSYSTEM") == "usb"
+            and event.get("DEVTYPE") == "usb_device"
+            and event.get("ACTION") in ("add", "remove")
+            and bool(event.get("DEVPATH"))
+            and not re.search(r"/usb[0-9]+$", event["DEVPATH"]))
+
+
+def text_file(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace").strip()
+    except (OSError, ValueError):
+        return ""
+
+
+def full_name(event: dict[str, str], sysroot: Path = Path("/sys")) -> str:
+    path = event.get("DEVPATH", "")
+    # Untrusted DEVPATH: don't allow path traversal outside /sys.
+    if not path.startswith("/devices/") or ".." in Path(path).parts:
+        device = Path("/nonexistent")
+    else:
+        device = sysroot / path.lstrip("/")
+    manufacturer = text_file(device / "manufacturer") or event.get("ID_VENDOR_FROM_DATABASE", "") \
+        or event.get("ID_VENDOR", "").replace("_", " ")
+    product = text_file(device / "product") or event.get("ID_MODEL_FROM_DATABASE", "") \
+        or event.get("ID_MODEL", "").replace("_", " ")
+    manufacturer, product = manufacturer.strip(), product.strip()
+    if product and manufacturer and manufacturer.casefold() not in product.casefold():
+        return f"{manufacturer} {product}"
+    if product or manufacturer:
+        return product or manufacturer
+    identifier = event.get("PRODUCT", "").strip()
+    return f"USB qurilmasi ({identifier})" if identifier else "Nomaʼlum USB qurilmasi"
+
+
+def initial_devices(sysroot: Path = Path("/sys")) -> dict[str, str]:
+    known = {}
+    base = sysroot / "bus/usb/devices"
+    if not base.is_dir():
+        return known
+    for entry in base.iterdir():
+        try:
+            target = entry.resolve()
+            # usb interface entries contain ':' and do not have idVendor file.
+            if not (target / "idVendor").is_file():
+                continue
+            rel = target.relative_to(sysroot.resolve())
+            key = "/" + str(rel)
+            if re.search(r"/usb[0-9]+$", key):
+                continue
+            known[key] = full_name({"DEVPATH": key}, sysroot)
+        except (OSError, ValueError):
+            continue
+    return known
+
+
+def event_blocks(lines):
+    block = {}
+    for line in lines:
+        line = line.strip()
+        if not line:
+            if block:
+                yield block
+                block = {}
+            continue
+        if line.startswith("UDEV "):
+            if block:
+                yield block
+                block = {}
+            continue
+        if "=" in line:
+            k, v = line.split("=", 1)
+            block[k] = v
+    if block:
+        yield block
+
+
+def usb_icon(title: str, config_home: Path | None = None) -> str:
+    """Use HyprHub-owned icons; never depend on the user's icon theme.
+
+    notify-send accepts absolute image paths for -i. The named fallback
+    remains available if this monitor is used without the full theme.
+    """
+    base = config_home or Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    filename = "usb-connected.png" if title == CONNECTED else "usb-disconnected.png"
+    icon_path = base / "quickshell/hyprhub/assets/icons" / filename
+    if icon_path.is_file():
+        return str(icon_path)
+    return "drive-removable-media" if title == CONNECTED else "media-eject"
+
+
+def announce(title: str, name: str) -> None:
+    icon = usb_icon(title)
+    # Quickshell handles exactly one notification SFX per event. Buttons
+    # and USB hotplug script itself must not play a second sound.
+    subprocess.run(["notify-send", "-a", APP, "-i", icon, "-t", "6000",
+                    title, name], timeout=5, check=False)
+
+
+def watch(lines, notify=announce, sysroot: Path = Path("/sys")) -> None:
+    known = initial_devices(sysroot)
+    recent = {}
+    for evt in event_blocks(lines):
+        if not is_device(evt):
+            continue
+        action, key = evt["ACTION"], evt["DEVPATH"]
+        name = full_name(evt, sysroot) if action == "add" else known.get(key) or full_name(evt, sysroot)
+        if action == "add":
+            if key in known:
+                known[key] = name
+                continue
+            known[key] = name
+        else:
+            known.pop(key, None)
+        # A hotplug device can fire rapid identical events; throttle those only.
+        now = time.monotonic()
+        if now - recent.get((key, action), -1e9) < 1.5:
+            continue
+        recent[key, action] = now
+        try:
+            notify(CONNECTED if action == "add" else DISCONNECTED, name)
+        except (OSError, subprocess.SubprocessError) as exc:
+            print(f"USB ogohlantirish xatosi: {exc}", file=sys.stderr, flush=True)
+
+
+def main() -> int:
+    if not shutil.which("udevadm") or not shutil.which("notify-send"):
+        print("USB monitor uchun udevadm va notify-send kerak", file=sys.stderr)
+        return 2
+    # One blocking listener process; avoid hot polling / repeated spawning.
+    cmd = ["udevadm", "monitor", "--udev", "--property", "--subsystem-match=usb"]
+    try:
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, bufsize=1) as proc:
+            if proc.stdout is not None:
+                watch(proc.stdout)
+            return proc.wait()
+    except (OSError, KeyboardInterrupt) as exc:
+        print(f"USB monitor to‘xtadi: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,1 @@
+Original HyprHub synthetic interface sounds. Released under the project GPL-3.0 license. Regenerate with scripts/build_sounds.py.

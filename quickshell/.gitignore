@@ -1,0 +1,8 @@
+space-isolation/
+__pycache__/
+*.pyc
+*.pyo
+*.qslog
+.tmp*
+*.tmp
+.git/

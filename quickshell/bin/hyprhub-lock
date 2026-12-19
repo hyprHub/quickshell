@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# HyprHub Shell — unified hyprlock launcher & wake guard
+# Repository: https://github.com/hyprHub/quickshell.git
+
+mode="${1:-lock}"
+uid="$(id -u)"
+
+ensure_hyprlock_sync() {
+    command -v hyprlock >/dev/null 2>&1 || {
+        printf 'hyprlock topilmadi (pacman -S hyprlock)\n' >&2
+        exit 1
+    }
+    if pgrep -xu "$uid" hyprlock >/dev/null 2>&1; then
+        exit 0
+    fi
+    exec hyprlock
+}
+
+ensure_hyprlock_bg() {
+    command -v hyprlock >/dev/null 2>&1 || return 0
+    if ! pgrep -xu "$uid" hyprlock >/dev/null 2>&1; then
+        nohup hyprlock >/dev/null 2>&1 &
+    fi
+}
+
+case "$mode" in
+    lock)
+        ensure_hyprlock_sync
+        ;;
+    wake)
+        if command -v hyprctl >/dev/null 2>&1; then
+            hyprctl dispatch dpms on >/dev/null 2>&1 || true
+        fi
+        ensure_hyprlock_bg
+        ;;
+    status)
+        if pgrep -xu "$uid" hyprlock >/dev/null 2>&1; then
+            printf 'locked\n'
+        else
+            printf 'unlocked\n'
+        fi
+        ;;
+    *)
+        printf 'Ishlatish: hyprhub-lock [lock|wake|status]\n' >&2
+        exit 2
+        ;;
+esac

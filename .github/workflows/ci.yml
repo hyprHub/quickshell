@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check shell script syntax
+        run: |
+          bash -n install.sh
+          find quickshell -type f -name '*.sh' -exec bash -n {} +
+          bash -n quickshell/bin/hyprhub-shell
+          bash -n quickshell/bin/hyprhub-lock
+          bash -n quickshell/bin/hyprhub-lock-status
+          bash -n quickshell/bin/protect-eyes.sh
+
+      - name: Compile Python scripts
+        run: find quickshell/scripts -name '*.py' -exec python3 -m py_compile {} +
+
+      - name: Verify hardware profile detector
+        run: |
+          python3 - << 'PY'
+          import json, os, subprocess, tempfile
+          from pathlib import Path
+
+          script = "quickshell/scripts/hw_profile.py"
+          cases = [
+              ("intel-laptop", ["0x8086"], True, True, "laptop", "intel"),
+              ("rtx-desktop", ["0x10de"], False, False, "desktop", "nvidia"),
+              ("amd-desktop", ["0x1002"], False, False, "desktop", "amd"),
+              ("hybrid-laptop", ["0x8086", "0x10de"], True, True, "laptop", "hybrid-intel-nvidia"),
+          ]
+          for name, vendors, bat, bl, exp_ff, exp_gp in cases:
+              with tempfile.TemporaryDirectory() as tmp:
+                  t = Path(tmp)
+                  s = t / "sys"
+                  c = t / "cfg"
+                  for i, v in enumerate(vendors):
+                      d = s / "class" / "drm" / f"card{i}" / "device"
+                      d.mkdir(parents=True, exist_ok=True)
+                      (d / "vendor").write_text(v + "\n")
+                  if bat:
+                      (s / "class" / "power_supply" / "BAT0").mkdir(parents=True, exist_ok=True)
+                  if bl:
+                      (s / "class" / "backlight" / "intel_backlight").mkdir(parents=True, exist_ok=True)
+                  r = subprocess.run(
+                      ["python3", script, "apply", "--sys-root", str(s)],
+                      env=dict(os.environ, XDG_CONFIG_HOME=str(c)),
+                      capture_output=True, text=True, check=True,
+                  )
+                  d = json.loads(r.stdout)
+                  assert d["ok"] and d["profile"]["formFactor"] == exp_ff and d["profile"]["gpuProfile"] == exp_gp, name
+          print("hw_profile matrix: OK")
+          PY
+
+      - name: Verify lock_config manager
+        run: |
+          python3 - << 'PY'
+          import json, os, subprocess, tempfile
+          from pathlib import Path
+
+          script = "quickshell/scripts/lock_config.py"
+          with tempfile.TemporaryDirectory() as tmp:
+              env = dict(os.environ, XDG_CONFIG_HOME=tmp)
+              r = subprocess.run(
+                  ["python3", script, "apply-json", json.dumps({"lockMinutes": 10, "screenOffMinutes": 2, "bgMode": "solid"}), "--no-restart"],
+                  env=env, capture_output=True, text=True, check=True,
+              )
+              res = json.loads(r.stdout)
+              assert res["ok"] and res["config"]["screenOffMinutes"] == 10
+              lock_txt = (Path(tmp) / "hypr" / "hyprlock.conf").read_text()
+              assert "blur_passes = 0" in lock_txt
+          print("lock_config invariants: OK")
+          PY
+
+      - name: Verify SHA256 checksums
+        run: (cd quickshell && sha256sum -c --quiet CHECKSUMS.sha256)

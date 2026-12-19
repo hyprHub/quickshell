@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+THEME="${HOME}/.config/rofi/themes/clipboard.rasi"
+
+if ! command -v cliphist >/dev/null 2>&1; then
+    command -v notify-send >/dev/null 2>&1 && notify-send "Clipboard" "cliphist o'rnatilmagan"
+    exit 1
+fi
+
+if ! command -v rofi >/dev/null 2>&1; then
+    command -v notify-send >/dev/null 2>&1 && notify-send "Clipboard" "rofi o'rnatilmagan"
+    exit 1
+fi
+
+# Alt+d removes selected entry; Alt+c clears entire history
+set +e
+selection="$(
+    cliphist list | rofi -dmenu         -i         -p "Clipboard"         -mesg "Enter: nusxalash  |  Alt+d: o'chirish  |  Alt+c: hammasini tozalash"         -kb-custom-1 "Alt+d"         -kb-custom-2 "Alt+c"         -theme "$THEME"
+)"
+status=$?
+set -e
+
+case "$status" in
+    0)
+        [ -n "$selection" ] || exit 0
+        printf '%s' "$selection" | cliphist decode | wl-copy
+        ;;
+    10)
+        [ -n "$selection" ] || exit 0
+        printf '%s' "$selection" | cliphist delete
+        exec "$0"
+        ;;
+    11)
+        cliphist wipe
+        command -v notify-send >/dev/null 2>&1 && notify-send "Clipboard" "Tarix tozalandi"
+        ;;
+    *)
+        exit 0
+        ;;
+esac

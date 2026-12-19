@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell"
+[[ -f "$CONFIG/shell.qml" ]] || { echo "Missing: $CONFIG/shell.qml" >&2; exit 1; }
+case "${1:-start}" in
+  doctor) exec python3 "$CONFIG/scripts/doctor.py" ;;
+  diagnose) exec python3 "$CONFIG/scripts/runtime_probe.py" --config "$CONFIG" --save ;;
+  record) shift; if (( $# == 0 )); then set -- toggle; fi; exec python3 "$CONFIG/scripts/recorder.py" "$@" ;;
+  rollback) shift; exec python3 "$CONFIG/scripts/rollback.py" "${1:-list}" "$CONFIG" "${@:2}" ;;
+esac
+QS="$(command -v quickshell || command -v qs || true)"
+[[ -n "$QS" ]] || { echo 'Missing: quickshell' >&2; exit 1; }
+case "${1:-start}" in
+  start) exec "$QS" -p "$CONFIG" --no-duplicate --daemonize ;;
+  stop) exec "$QS" kill -p "$CONFIG" ;;
+  restart)
+    # Scope the stop to this exact configuration; never kill other shells.
+    "$QS" kill -p "$CONFIG" || true
+    exec "$QS" -p "$CONFIG" --no-duplicate --daemonize ;;
+  status) exec "$QS" list -p "$CONFIG" ;;
+  logs) exec "$QS" log -p "$CONFIG" ;;
+  debug) exec "$QS" -p "$CONFIG" --no-duplicate -v ;;
+  settings) exec "$QS" ipc -p "$CONFIG" call hyprhubSettings open ;;
+  *) echo 'Usage: hyprhub-shell {start|stop|restart|status|logs|debug|settings|doctor|diagnose|record|rollback}' >&2; exit 2 ;;
+esac

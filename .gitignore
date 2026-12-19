@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Backups and temporary files
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+hyprhub-backups/
+*.before-hyprhub*
+
+# Secrets and local environment
+.env
+.env.*
+*.pem
+*.key
+
+# Local runtime state / logs
+*.log
+*.qslog

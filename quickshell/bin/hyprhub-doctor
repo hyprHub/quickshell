@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# HyprHub diagnostics, 2026-10-12. GPL-3.0. Read-only.
+set -uo pipefail
+bad=0
+for cmd in hyprctl quickshell matugen kitty hyprpaper nmcli bluetoothctl wpctl brightnessctl jq python3; do
+    if command -v "$cmd" >/dev/null; then printf 'OK  %s\n' "$cmd"
+    else printf 'MISSING  %s\n' "$cmd"; bad=1; fi
+done
+for file in "$HOME/.config/hypr/config/colors.conf" "$HOME/.config/hypr/config/mode.conf" \
+    "$HOME/.config/quickshell/hyprhub/shell.qml" "$HOME/.config/quickshell/hyprhub/lang/uz.json"; do
+    if [[ -r "$file" ]]; then printf 'OK  %s\n' "$file"
+    else printf 'MISSING  %s\n' "$file"; bad=1; fi
+done
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null; then
+    echo 'Hyprland config errors:'
+    errors=$(hyprctl configerrors 2>&1) || bad=1
+    printf '%s\n' "$errors"
+    [[ -z "$errors" || "$errors" == 'ok' ]] || bad=1
+    hyprctl monitors
+else echo 'Hyprland sessiyasi hozir faol emas.'; fi
+if command -v systemctl >/dev/null; then
+    systemctl --user is-active pipewire.service wireplumber.service || bad=1
+    systemctl is-active NetworkManager.service bluetooth.service || bad=1
+fi
+if command -v quickshell >/dev/null; then quickshell --version || true; fi
+if [[ -r "$HOME/.config/hyprhub-shell/source" ]]; then
+    IFS= read -r src < "$HOME/.config/hyprhub-shell/source"
+    [[ ! -f "$src/tools/validate.py" ]] || python3 "$src/tools/validate.py" || bad=1
+fi
+exit "$bad"
