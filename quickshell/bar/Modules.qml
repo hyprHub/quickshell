@@ -137,6 +137,18 @@ Item {
             Component.onCompleted: Sys.acquire()
             Component.onDestruction: Sys.release()
 
+            TextMetrics {
+                id: statsPctMetrics
+                font.family: kit.mono
+                font.pixelSize: kit.fontSize
+                text: "CPU 100%"
+            }
+            TextMetrics {
+                id: statsTempMetrics
+                font.family: kit.mono
+                font.pixelSize: kit.fontSize
+                text: "100 °C"
+            }
             Row {
                 id: stats
                 anchors.centerIn: parent
@@ -144,17 +156,32 @@ Item {
                 Row {
                     spacing: 4
                     OutlineIcon { name: "cpu"; tint: Colors.accent; width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter }
-                    Label { text: "CPU " + (Sys.cpu < 0 ? "—" : Math.round(Sys.cpu * 100) + "%"); color: Colors.fg }
+                    Label {
+                        width: Math.ceil(statsPctMetrics.width)
+                        horizontalAlignment: Text.AlignLeft
+                        text: "CPU " + (Sys.cpu < 0 ? "—" : Math.round(Sys.cpu * 100) + "%")
+                        color: Colors.fg
+                    }
                 }
                 Row {
                     spacing: 4
                     OutlineIcon { name: "ram"; tint: Colors.accentAlt; width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter }
-                    Label { text: "RAM " + (Sys.mem < 0 ? "—" : Math.round(Sys.mem * 100) + "%"); color: Colors.fg }
+                    Label {
+                        width: Math.ceil(statsPctMetrics.width)
+                        horizontalAlignment: Text.AlignLeft
+                        text: "RAM " + (Sys.mem < 0 ? "—" : Math.round(Sys.mem * 100) + "%")
+                        color: Colors.fg
+                    }
                 }
                 Row {
                     spacing: 4
                     OutlineIcon { name: "temperature"; tint: Sys.temp > 0.85 ? Colors.warn : Colors.fgDim; width: 16; height: 16; anchors.verticalCenter: parent.verticalCenter }
-                    Label { text: Sys.tempLabel !== "" ? (Sys.tempLabel.endsWith("°C") ? Sys.tempLabel : Sys.tempLabel.replace("°", "°C")) : "—°C"; color: Colors.fg }
+                    Label {
+                        width: Math.ceil(statsTempMetrics.width)
+                        horizontalAlignment: Text.AlignLeft
+                        text: Sys.tempLabel !== "" ? (Sys.tempLabel.endsWith("°C") ? Sys.tempLabel : Sys.tempLabel.replace("°", "°C")) : "—°C"
+                        color: Colors.fg
+                    }
                 }
             }
             Tip { text: I18n.t("hub.cpuTooltip") }
@@ -192,7 +219,18 @@ Item {
                         color: Colors.fg
                     }
                     BatteryStatusIcon { level: Power.fraction; charging: Power.charging; present: Power.present; width: 24; height: 16; anchors.verticalCenter: parent.verticalCenter }
-                    Label { text: Power.present ? Power.percent + "%" : "AC"; color: Colors.fg }
+                    TextMetrics {
+                        id: batPctMetrics
+                        font.family: kit.mono
+                        font.pixelSize: kit.fontSize
+                        text: "100%"
+                    }
+                    Label {
+                        width: Math.ceil(batPctMetrics.width)
+                        horizontalAlignment: Text.AlignLeft
+                        text: Power.present ? Power.percent + "%" : "AC"
+                        color: Colors.fg
+                    }
                 }
                 Tip { text: I18n.t("hub.rightTooltip") }
                 TapHandler {
@@ -954,13 +992,24 @@ Item {
 
             Tip { text: I18n.t("barc.netspeed") }
 
+            TextMetrics {
+                id: netSpeedMetrics
+                font.family: kit.mono
+                font.pixelSize: kit.fontSize
+                text: "99.9 MB/s"
+            }
+
             Row {
                 spacing: 3
                 visible: BarConfig.opt(item, "down")
                 anchors.verticalCenter: parent.verticalCenter
 
                 Glyph { text: "󰇚"; color: Colors.accent; opacity: 0.85 }
-                Label { text: Network.human(Network.rxRate) }
+                Label {
+                    width: Math.ceil(netSpeedMetrics.width)
+                    horizontalAlignment: Text.AlignRight
+                    text: Network.human(Network.rxRate)
+                }
             }
 
             Row {
@@ -969,7 +1018,11 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
 
                 Glyph { text: "󰕒"; color: Colors.accentAlt; opacity: 0.85 }
-                Label { text: Network.human(Network.txRate) }
+                Label {
+                    width: Math.ceil(netSpeedMetrics.width)
+                    horizontalAlignment: Text.AlignRight
+                    text: Network.human(Network.txRate)
+                }
             }
         }
     }

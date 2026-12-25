@@ -3,7 +3,7 @@
 Arch Linux va Hyprland uchun modulli, apparatga avtonom moslashadigan Quickshell ish stoli muhiti.
 
 Repozitoriy: `https://github.com/hyprHub/quickshell.git`
-Versiya: `v4.0.1`
+Versiya: `v4.0.2`
 Litsenziya: `GPL-3.0` (`LICENSE` fayliga qarang)
 
 ## Asosiy imkoniyatlar
