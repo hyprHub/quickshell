@@ -125,10 +125,9 @@ Scope {
                 Component.onDestruction: island.blobSync()
 
                 property real radius: Prefs.apple ? height / 2 : BarConfig.s("radius", win.screenName)
-                property color color: Prefs.apple
-                    ? (hovered ? Appearance.pillHover : Appearance.pillFill)
-                    : Colors.alpha(Colors.bg,
-                        (hovered ? BarConfig.s("fillHover", win.screenName) : BarConfig.s("fill", win.screenName)) / 100)
+                property color color: Colors.alpha(
+                    Prefs.apple ? (hovered ? Appearance.pillHover : Appearance.pillFill) : Colors.bg,
+                    (hovered ? BarConfig.s("fillHover", win.screenName) : BarConfig.s("fill", win.screenName)) / 100)
                 property color borderColor: Prefs.apple
                     ? (hovered ? Appearance.panelEdge : Appearance.pillEdge)
                     : (hovered ? Colors.alpha(Colors.accent, 0.80)
