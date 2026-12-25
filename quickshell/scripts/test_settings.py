@@ -31,16 +31,16 @@ class SettingsHealthTests(unittest.TestCase):
             mask=sum(integration.MASKS[m] for m in mods)
             entries.append({'modmask':mask, 'key':key, 'dispatcher':'global','arg':'quickshell:'+name})
         r=health.evaluate_shortcuts(entries)
-        self.assertEqual(r['total'],13)
-        self.assertEqual(r['active'],13)
+        self.assertEqual(r['total'], len(integration.SHORTCUTS))
+        self.assertEqual(r['active'], len(integration.SHORTCUTS))
         self.assertFalse(r['conflicts'])
         self.assertFalse(r['unbound'])
 
     def test_existing_user_bind_detected_as_conflict_without_replacement(self):
-        r=health.evaluate_shortcuts([{'modmask':64, 'key':'D', 'dispatcher':'exec', 'arg':'my launcher'}])
+        r=health.evaluate_shortcuts([{'modmask':64, 'key':'A', 'dispatcher':'exec', 'arg':'my audio'}])
         self.assertEqual(r['active'], 0)
-        self.assertIn('SUPER + D', r['conflicts'][0])
-        self.assertEqual(len(r['unbound']), 12)
+        self.assertIn('SUPER + A', r['conflicts'][0])
+        self.assertEqual(len(r['unbound']), 9)
 
     def test_unavailable_hyprland_is_not_misreported_as_zero_shortcuts(self):
         r=health.evaluate_shortcuts(None)

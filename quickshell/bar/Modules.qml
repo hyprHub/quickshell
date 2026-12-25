@@ -219,18 +219,18 @@ Item {
                         color: Colors.fg
                     }
                     BatteryStatusIcon { level: Power.fraction; charging: Power.charging; present: Power.present; width: 24; height: 16; anchors.verticalCenter: parent.verticalCenter }
-                    TextMetrics {
-                        id: batPctMetrics
-                        font.family: kit.mono
-                        font.pixelSize: kit.fontSize
-                        text: "100%"
-                    }
                     Label {
                         width: Math.ceil(batPctMetrics.width)
                         horizontalAlignment: Text.AlignLeft
                         text: Power.present ? Power.percent + "%" : "AC"
                         color: Colors.fg
                     }
+                }
+                TextMetrics {
+                    id: batPctMetrics
+                    font.family: kit.mono
+                    font.pixelSize: kit.fontSize
+                    text: "100%"
                 }
                 Tip { text: I18n.t("hub.rightTooltip") }
                 TapHandler {

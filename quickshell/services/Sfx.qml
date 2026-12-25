@@ -79,7 +79,7 @@ Singleton {
     readonly property real isleLevel: 0.30
 
     function isleOpen(tone, quiet) {
-        const f = tone === "hi" ? "open-hi.wav" : tone === "lo" ? "open-lo.wav" : "open.wav";
+        const f = tone === "hi" ? "connect.wav" : tone === "lo" ? "disconnect.wav" : "open.wav";
         root.play(root.isle + f, root.isleLevel * (quiet ? 0.6 : 1), 120);
     }
     function isleClose()   { root.play(root.dir + "close.wav", root.isleLevel * 0.7, 120); }

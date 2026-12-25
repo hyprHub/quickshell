@@ -133,7 +133,7 @@ class CursorTests(unittest.TestCase):
                  patch.object(cur.shutil, 'which', side_effect=lambda c: '/usr/bin/' + c if c == 'hyprctl' else None), \
                  patch.object(cur.subprocess, 'run', side_effect=lambda *a, **k: calls.append(a[0]) or subprocess.CompletedProcess(a[0], 0, 'ok', '')):
                 cur.apply('Test-Cursor', 24)
-            self.assertFalse(calls)
+            self.assertEqual(calls, [['hyprctl', 'setcursor', 'Test-Cursor', '24']])
             self.assertEqual(len(list(cfg.glob('hyprland.conf.before-hyprhub-cursor-*'))), 1)
             config = (cfg / 'hyprhub-cursor.conf').read_text()
             self.assertIn('XCURSOR_THEME,Test-Cursor', config)
@@ -164,16 +164,16 @@ class HyprlandIntegrationTests(unittest.TestCase):
             cfg = Path(tmp) / 'hypr'
             cfg.mkdir()
             main = cfg / 'hyprland.lua'
-            main.write_text('hl.bind("SUPER + D", hl.dsp.exec_cmd("rofi"))\n')
-            first = hypr.install(cfg, live={hypr.canonical('SUPER + N')})
+            main.write_text('hl.bind("SUPER + A", hl.dsp.exec_cmd("pavucontrol"))\n')
+            first = hypr.install(cfg, live={hypr.canonical('SUPER + TAB')})
             self.assertEqual(first['format'], 'lua')
             self.assertTrue(first['main_updated'])
-            self.assertIn(('SUPER + D','launcher'), first['skipped'])
-            self.assertIn(('SUPER + N','notifCenter'), first['skipped'])
+            self.assertIn(('SUPER + A','audioPanel'), first['skipped'])
+            self.assertIn(('SUPER + TAB','overview'), first['skipped'])
             generated = (cfg / 'hyprhub' / 'shortcuts.lua').read_text()
             self.assertIn('hl.dsp.global("quickshell:settings")', generated)
-            self.assertNotIn('quickshell:launcher', generated)
-            second = hypr.install(cfg, live={hypr.canonical('SUPER + N')})
+            self.assertNotIn('quickshell:audioPanel', generated)
+            second = hypr.install(cfg, live={hypr.canonical('SUPER + TAB')})
             self.assertFalse(second['main_updated'])
             self.assertEqual(main.read_text().count('require("hyprhub.shortcuts")'), 1)
             self.assertEqual(len(list(cfg.glob('hyprland.lua.before-hyprhub-*'))), 1)

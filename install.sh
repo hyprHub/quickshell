@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# HyprHub Complete v4.0.0 autonomous installer (Laptop & Desktop PC adaptive)
+# HyprHub Complete v4.0.4 autonomous installer (Laptop & Desktop PC adaptive)
 # Repository: https://github.com/hyprHub/quickshell.git
 # 1. Backs up existing Quickshell, Hyprland (lua/hypridle/hyprlock/hardware), Rofi, and ~/.local/bin files
 # 2. Auto-detects form factor (laptop/desktop) and GPU (Intel/AMD/NVIDIA-RTX/Hybrid)
@@ -233,7 +233,7 @@ if command -v hyprctl >/dev/null 2>&1 && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}"
     fi
 fi
 
-log "TAYYOR! (v4.0.0 — ${HW_FORM}, GPU: ${HW_GPU})"
+log "TAYYOR! (v4.0.4 — ${HW_FORM}, GPU: ${HW_GPU})"
 printf '\nBackup joylashuvi:\n  %s\n\n' "$BACKUP_DIR"
 printf 'Qaytarib olish (rollback) buyrug'\''i:\n'
 printf '  rm -rf ~/.config/quickshell && cp -a "%s/config/quickshell" ~/.config/quickshell\n' "$BACKUP_DIR"
