@@ -13,6 +13,22 @@ Scope {
 
     property bool shown: false
     property bool aboutOpen: false
+    property string activeTab: "look"
+    readonly property var navItems: [
+        { id: "look",    glyph: "󰏘", uz: "Ko‘rinish",        en: "Appearance" },
+        { id: "shell",   glyph: "󰀻", uz: "Panel va Island",  en: "Shell & Bar" },
+        { id: "devices", glyph: "󰂯", uz: "Qurilma va ovoz",  en: "Devices & Sound" },
+        { id: "eyecare", glyph: "󰈈", uz: "Ko‘z himoyasi",    en: "Eye Care" },
+        { id: "lock",    glyph: "󰌾", uz: "Qulf va ekran",    en: "Lock & Screen" },
+        { id: "system",  glyph: "󰒓", uz: "Tizim va vositalar", en: "System & Tools" },
+        { id: "health",  glyph: "󰚰", uz: "Zaxira va holat",  en: "Backup & Health" }
+    ]
+    function setTab(id) {
+        if (root.activeTab === id) return;
+        Sfx.tap();
+        root.activeTab = id;
+        scroll.contentY = 0;
+    }
     property bool retiring: false
     signal openTool(string tool)
     function tool(name) { root.close(); root.openTool(name); }
@@ -97,8 +113,8 @@ Scope {
 
             anchors.centerIn: parent
             transform: Translate { x: emerge.dx; y: emerge.dy }
-            width: Math.max(280, Math.min(600, parent.width - 30))
-            height: Math.max(200, Math.min(parent.height - 32, body.implicitHeight + head.height + 76))
+            width: Math.max(320, Math.min(820, parent.width - 36))
+            height: Math.max(440, Math.min(parent.height - 40, 620))
             radius: Shape.modal
             elevation: 3
             edge: Colors.accent
@@ -252,7 +268,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
                                 Text {
-                                    text: "HyprHub Shell v4.1.2"
+                                    text: "HyprHub Shell v4.1.5"
                                     color: Colors.fg
                                     font.family: Fonts.display
                                     font.pixelSize: Fonts.titleSize
@@ -361,15 +377,119 @@ Scope {
                 }
             }
 
+            // Subtle top divider under header
+            Rectangle {
+                id: headDivider
+                anchors { top: head.bottom; left: parent.left; right: parent.right }
+                anchors.topMargin: 8
+                anchors.leftMargin: 20
+                anchors.rightMargin: 20
+                height: 1
+                color: Qt.rgba(Colors.outline.r, Colors.outline.g, Colors.outline.b, 0.16)
+            }
+
+            // Left category sidebar (collapses cleanly to icons on narrow windows)
+            Item {
+                id: sidebar
+                readonly property bool compact: card.width < 560
+                anchors { top: headDivider.bottom; left: parent.left; bottom: parent.bottom }
+                anchors.topMargin: 12
+                anchors.leftMargin: 12
+                anchors.bottomMargin: 14
+                width: compact ? 52 : 196
+
+                Column {
+                    anchors.fill: parent
+                    spacing: 4
+
+                    Repeater {
+                        model: root.navItems
+
+                        Rectangle {
+                            id: navBtn
+                            required property var modelData
+                            readonly property bool active: root.activeTab === modelData.id
+
+                            width: sidebar.width
+                            height: 38
+                            radius: Shape.chip
+                            color: active
+                                ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.14)
+                                : navHover.hovered
+                                    ? Qt.rgba(Colors.fg.r, Colors.fg.g, Colors.fg.b, 0.05)
+                                    : "transparent"
+                            Behavior on color { enabled: !Motion.reducedMotion; ColorAnimation { duration: Motion.fast } }
+
+                            // Quiet left indicator bar for active category
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.leftMargin: 3
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 3
+                                height: navBtn.active ? 18 : 0
+                                radius: 2
+                                color: Colors.accent
+                                Behavior on height { enabled: !Motion.reducedMotion; NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+                            }
+
+                            Row {
+                                anchors.left: parent.left
+                                anchors.leftMargin: sidebar.compact ? 0 : 14
+                                anchors.right: parent.right
+                                anchors.rightMargin: sidebar.compact ? 0 : 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 10
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: sidebar.compact ? parent.width : 18
+                                    horizontalAlignment: Text.AlignHCenter
+                                    text: navBtn.modelData.glyph
+                                    color: navBtn.active ? Colors.accent : Colors.fgDim
+                                    font.family: Fonts.display
+                                    font.pixelSize: Fonts.headingSize - 1
+                                }
+
+                                Text {
+                                    visible: !sidebar.compact
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: parent.width - 28
+                                    text: Prefs.language === "uz" ? navBtn.modelData.uz : navBtn.modelData.en
+                                    color: navBtn.active ? Colors.fg : Colors.fgDim
+                                    font.family: Fonts.display
+                                    font.pixelSize: Fonts.bodySize - 1
+                                    font.weight: navBtn.active ? Font.DemiBold : Font.Normal
+                                    elide: Text.ElideRight
+                                }
+                            }
+
+                            HoverHandler { id: navHover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: root.setTab(navBtn.modelData.id) }
+                        }
+                    }
+                }
+            }
+
+            // Quiet hairline vertical divider
+            Rectangle {
+                id: sideDivider
+                anchors { top: headDivider.bottom; bottom: parent.bottom; left: sidebar.right }
+                anchors.topMargin: 12
+                anchors.bottomMargin: 16
+                anchors.leftMargin: 10
+                width: 1
+                color: Qt.rgba(Colors.outline.r, Colors.outline.g, Colors.outline.b, 0.16)
+            }
+
             Flickable {
                 id: scroll
 
-                anchors { top: head.bottom; left: parent.left; right: parent.right;
+                anchors { top: headDivider.bottom; left: sideDivider.right; right: parent.right;
                           bottom: parent.bottom }
-                anchors.topMargin: 8
-                anchors.leftMargin: 26
-                anchors.rightMargin: 26
-                anchors.bottomMargin: 26
+                anchors.topMargin: 16
+                anchors.leftMargin: 22
+                anchors.rightMargin: 22
+                anchors.bottomMargin: 22
 
                 clip: true
                 contentHeight: body.implicitHeight
@@ -379,9 +499,10 @@ Scope {
                     id: body
 
                     width: scroll.width
-                    spacing: 22
+                    spacing: 18
 
                     SettingsSection {
+                        visible: root.activeTab === "health"
                         width: parent.width
                         glyph: "󰒓"
                         title: I18n.t("next.maintenance")
@@ -391,6 +512,7 @@ Scope {
                     // A single control center for the already-present editors
                     // and real desktop backends. Existing Settings options follow.
                     SettingsSection {
+                        visible: root.activeTab === "shell"
                         width: parent.width
                         glyph: "󰧨"
                         title: I18n.t("settings.title")
@@ -419,6 +541,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "devices"
                         width: parent.width
                         glyph: "󰂱"
                         title: I18n.t("settings.devices")
@@ -484,6 +607,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "look"
                         width: parent.width
                         glyph: "󰍽"
                         title: I18n.t("settings.cursor")
@@ -491,6 +615,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "eyecare"
                         width: parent.width
                         glyph: "󰖔"
                         title: I18n.t("isle.src.night")
@@ -583,6 +708,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "eyecare"
                         width: parent.width
                         glyph: "󰈈"
                         title: "Ko‘z himoyasi"
@@ -776,6 +902,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "lock"
                         width: parent.width
                         glyph: "󰌾"
                         title: "Avto-qulf va hyprlock"
@@ -1247,6 +1374,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "system"
                         width: parent.width
                         glyph: "󰍹"
                         title: I18n.t("settings.tools")
@@ -1265,6 +1393,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "look"
                         width: parent.width
                         glyph: "󰸌"
                         title: I18n.t("set.secLook")
@@ -1310,6 +1439,18 @@ Scope {
 
                         SettingsChoice {
                             width: parent.width
+                            label: I18n.t("set.launcherMode")
+                            current: Prefs.launcherMode
+                            options: [
+                                { value: "auto", label: I18n.t("set.launcherAuto") },
+                                { value: "island", label: I18n.t("set.launcherIsland") },
+                                { value: "panel", label: I18n.t("set.launcherPanel") }
+                            ]
+                            onPicked: (value) => Prefs.set("launcherMode", value)
+                        }
+
+                        SettingsChoice {
+                            width: parent.width
                             label: I18n.t("set.language")
                             current: Prefs.language
                             options: [
@@ -1321,6 +1462,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "look"
                         width: parent.width
                         glyph: "󰇄"
                         title: I18n.t("set.secDesk")
@@ -1346,6 +1488,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "devices"
                         width: parent.width
                         glyph: "󰕾"
                         title: I18n.t("set.secSound")
@@ -1434,6 +1577,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "system"
                         width: parent.width
                         glyph: "󰍛"
                         title: I18n.t("set.secSystem")
@@ -1557,6 +1701,7 @@ Scope {
                     }
 
                     SettingsSection {
+                        visible: root.activeTab === "shell"
                         width: parent.width
                         glyph: "󰍹"
                         title: I18n.t("set.secMode")
@@ -1569,6 +1714,7 @@ Scope {
                         }
                     }
                     SettingsSection {
+                        visible: root.activeTab === "health"
                         width: parent.width
                         glyph: "󰌌"
                         title: I18n.t("settings.healthTitle")

@@ -71,56 +71,70 @@ Rectangle {
         width: 34
         height: 34
 
-        readonly property bool portrait: row.entry.app !== "HyprHub USB" && row.entry.image !== ""
         readonly property bool usb: row.entry.app === "HyprHub USB"
+        readonly property string portraitSrc: (!usb && row.entry.image !== "")
+            ? IconSource.resolve(row.entry.image) : ""
+        readonly property string iconSrc: (!usb && row.entry.icon !== "")
+            ? IconSource.resolve(row.entry.icon) : ""
+        readonly property string usbSrc: usb
+            ? IconSource.resolve(NotifKind.usbIcon(row.entry.summary)) : ""
+
+        readonly property bool portraitReady: !usb && portraitSrc !== "" && portraitImg.status === Image.Ready
+        readonly property bool usbReady: usb && usbSrc !== "" && usbImg.status === Image.Ready
+        readonly property bool iconReady: !usb && !portraitReady && iconSrc !== "" && rowIconImg.status === Image.Ready
 
         Rectangle {
             anchors.fill: parent
-            radius: iconBox.portrait ? width / 2 : Shape.chip
+            radius: iconBox.portraitReady ? width / 2 : Shape.chip
             antialiasing: true
             color: row.critical
                 ? Qt.rgba(row.edge.r, row.edge.g, row.edge.b, 0.18)
                 : Qt.rgba(row.avatar.r, row.avatar.g, row.avatar.b, 0.16)
-            border.width: iconBox.portrait ? 1 : 0
+            border.width: iconBox.portraitReady ? 1 : 0
             border.color: Qt.rgba(row.avatar.r, row.avatar.g, row.avatar.b, 0.45)
         }
 
         ClippingRectangle {
             anchors.fill: parent
             anchors.margins: 1
-            visible: iconBox.portrait
+            visible: iconBox.portraitReady
             radius: width / 2
             color: "transparent"
 
             Image {
+                id: portraitImg
                 anchors.fill: parent
-                source: iconBox.portrait ? row.entry.image : ""
+                source: iconBox.portraitSrc
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 sourceSize.width: 68
+                sourceSize.height: 68
             }
         }
 
         Image {
+            id: usbImg
             anchors.centerIn: parent
             width: 33; height: 33
             fillMode: Image.PreserveAspectFit
             smooth: true; mipmap: true
-            visible: iconBox.usb
-            source: iconBox.usb ? IconSource.resolve(NotifKind.usbIcon(row.entry.summary)) : ""
+            visible: iconBox.usbReady
+            source: iconBox.usbSrc
+            asynchronous: true
         }
 
         IconImage {
+            id: rowIconImg
             anchors.centerIn: parent
-            visible: !iconBox.usb && !iconBox.portrait && row.hasArt
+            visible: iconBox.iconReady
             implicitSize: 19
-            source: (iconBox.usb || iconBox.portrait || !row.hasArt) ? ""
-                : IconSource.resolve(row.entry.icon)
+            source: iconBox.iconSrc
+            asynchronous: true
         }
 
         Text {
             anchors.centerIn: parent
-            visible: !iconBox.portrait && !row.hasArt
+            visible: !iconBox.portraitReady && !iconBox.usbReady && !iconBox.iconReady
             text: NotifHistory.appLetter(row.entry.app)
             color: row.critical ? row.edge : row.avatar
             font.family: row.mono

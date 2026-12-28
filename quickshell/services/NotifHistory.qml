@@ -48,6 +48,10 @@ Singleton {
                     entry.icon = NotifKind.usbIcon(entry.summary);
                     migrated = true;
                 }
+                if (typeof entry.image === "string" && entry.image.startsWith("image://qsimage/")) {
+                    entry.image = "";
+                    migrated = true;
+                }
                 if (entry.read === undefined) {
                     entry.read = i >= oldUnread;
                     migrated = true;

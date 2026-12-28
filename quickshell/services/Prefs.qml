@@ -29,6 +29,7 @@ Singleton {
         adapter.weatherEveryMin === undefined ? 60 : adapter.weatherEveryMin
     readonly property string barPosition: adapter.barPosition
     readonly property string osdStyle: "island" // Single OSD surface: centre Dynamic Island
+    readonly property string launcherMode: adapter.launcherMode === undefined ? "auto" : adapter.launcherMode
     readonly property bool barAtTop: adapter.barPosition !== "bottom"
 
     readonly property real uiScale: adapter.uiScale === undefined ? 1.0 : adapter.uiScale
@@ -89,7 +90,8 @@ Singleton {
             if (value.length > 256) return false;
             const allowed = { barPosition: ["top", "bottom"],
                               language: ["uz", "en"], design: ["native", "apple"],
-                              osdStyle: ["island"] };
+                              osdStyle: ["island"],
+                              launcherMode: ["auto", "island", "panel"] };
             if (allowed[key] && allowed[key].indexOf(value) < 0) return false;
         }
         if (adapter[key] === value) return true;
@@ -149,6 +151,7 @@ Singleton {
             property int weatherEveryMin: 60
             property string barPosition: "top"
             property string osdStyle: "island"
+            property string launcherMode: "auto"
 
             property real uiScale: 1.0
             property var monitorScales: ({})

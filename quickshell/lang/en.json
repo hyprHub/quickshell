@@ -980,5 +980,9 @@
   "isle.night.on": "Night reading on",
   "isle.night.off": "Night reading off",
   "isle.src.eyecare": "Eye care",
-  "isle.o.srcEyeCare": "Eye care"
+  "isle.o.srcEyeCare": "Eye care",
+  "set.launcherMode": "app search",
+  "set.launcherAuto": "auto",
+  "set.launcherIsland": "in island",
+  "set.launcherPanel": "panel"
 }

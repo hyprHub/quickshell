@@ -462,6 +462,7 @@ Scope {
                                     }
 
                                     Rectangle {
+                                        id: groupIconBox
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: 18
                                         height: 18
@@ -469,27 +470,37 @@ Scope {
                                         color: root.alpha(
                                             NotifHistory.appColor(group.modelData.app), 0.18)
 
+                                        readonly property bool usb: group.modelData.app === "HyprHub USB"
+                                        readonly property string usbSrc: usb ? IconSource.resolve(NotifKind.usbIcon(
+                                            group.modelData.entries.length
+                                                ? group.modelData.entries[0].summary : "")) : ""
+                                        readonly property string appIconSrc: (!usb && group.modelData.icon !== "")
+                                            ? IconSource.resolve(group.modelData.icon) : ""
+                                        readonly property bool usbReady: usb && usbSrc !== "" && groupUsbImg.status === Image.Ready
+                                        readonly property bool iconReady: !usb && appIconSrc !== "" && groupIconImg.status === Image.Ready
+
                                         Image {
+                                            id: groupUsbImg
                                             anchors.centerIn: parent
                                             width: 18; height: 18
-                                            visible: group.modelData.app === "HyprHub USB"
+                                            visible: groupIconBox.usbReady
                                             fillMode: Image.PreserveAspectFit
                                             smooth: true
-                                            source: visible ? IconSource.resolve(NotifKind.usbIcon(
-                                                group.modelData.entries.length
-                                                    ? group.modelData.entries[0].summary : "")) : ""
+                                            asynchronous: true
+                                            source: groupIconBox.usbSrc
                                         }
                                         IconImage {
+                                            id: groupIconImg
                                             anchors.centerIn: parent
-                                            visible: group.modelData.app !== "HyprHub USB"
-                                                     && group.modelData.icon !== ""
+                                            visible: groupIconBox.iconReady
                                             implicitSize: 14
-                                            source: visible ? IconSource.resolve(group.modelData.icon) : ""
+                                            asynchronous: true
+                                            source: groupIconBox.appIconSrc
                                         }
 
                                         Text {
                                             anchors.centerIn: parent
-                                            visible: group.modelData.app !== "HyprHub USB" && group.modelData.icon === ""
+                                            visible: !groupIconBox.usbReady && !groupIconBox.iconReady
                                             text: NotifHistory.appLetter(group.modelData.app)
                                             color: NotifHistory.appColor(group.modelData.app)
                                             font.family: root.mono

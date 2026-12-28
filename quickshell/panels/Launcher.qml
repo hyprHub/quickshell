@@ -66,7 +66,11 @@ Scope {
     }
 
     readonly property bool drip: {
-        if (!Prefs.apple || !IslandConfig.s("enabled"))
+        if (Prefs.launcherMode === "panel")
+            return false;
+        if (Prefs.launcherMode !== "island" && !Prefs.apple)
+            return false;
+        if (!IslandConfig.s("enabled"))
             return false;
         const top = IslandConfig.s("inBar") ? Prefs.barAtTop : IslandConfig.s("edge") === "top";
         if (!top)

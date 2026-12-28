@@ -980,5 +980,9 @@
   "isle.night.on": "Tungi o‘qish yoqildi",
   "isle.night.off": "Tungi o‘qish o‘chirildi",
   "isle.src.eyecare": "Ko‘z himoyasi",
-  "isle.o.srcEyeCare": "Ko‘z himoyasi"
+  "isle.o.srcEyeCare": "Ko‘z himoyasi",
+  "set.launcherMode": "ilova qidirish",
+  "set.launcherAuto": "avto",
+  "set.launcherIsland": "island ichida",
+  "set.launcherPanel": "alohida panel"
 }
