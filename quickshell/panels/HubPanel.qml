@@ -199,7 +199,7 @@ Scope {
     HyprlandFocusGrab {
         active: root.shown && !root.trayMenuOpen
         windows: [win]
-        onCleared: if (!root.trayMenuOpen) root.close()
+        onCleared: if (!root.trayMenuOpen) Focus.closeOnBlur(function() { root.close(); })
     }
 
     PanelWindow {

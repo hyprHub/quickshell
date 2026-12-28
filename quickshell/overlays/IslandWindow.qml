@@ -177,7 +177,7 @@ PanelWindow {
     HyprlandFocusGrab {
         active: win.grabbing
         windows: [win]
-        onCleared: win.hub.mediaBig = false
+        onCleared: Focus.closeOnBlur(function() { win.hub.mediaBig = false; })
     }
 
     Item {
@@ -1032,10 +1032,14 @@ PanelWindow {
         anchors.right:
             IslandConfig.s("align") === "right" ? parent.right : undefined
 
+        readonly property real maxOffsetX: Math.max(0, (win.width - surface.width) / 2 - 12)
+        readonly property real safeOffsetX:
+            Math.max(-stage.maxOffsetX, Math.min(stage.maxOffsetX, IslandConfig.s("offsetX")))
+
         anchors.horizontalCenterOffset:
-            IslandConfig.s("offsetX") + (stage.head - stage.tail) / 2
-        anchors.leftMargin: 16 + IslandConfig.s("offsetX") - stage.head
-        anchors.rightMargin: 16 - IslandConfig.s("offsetX") + stage.tail
+            stage.safeOffsetX + (stage.tail - stage.head) / 2
+        anchors.leftMargin: 16 + stage.safeOffsetX - stage.head
+        anchors.rightMargin: 16 - stage.safeOffsetX - stage.tail
 
         opacity: birth.value
         scale: (0.90 + 0.10 * birth.value)

@@ -1,0 +1,150 @@
+/* HyprHub Native — Quiet GTK 4 / Thunar Theme */
+@define-color hyprhub_bg #151820;
+@define-color hyprhub_surface #1b1f29;
+@define-color hyprhub_surface2 #232836;
+@define-color hyprhub_fg #d4d9e3;
+@define-color hyprhub_fg_dim #8e97aa;
+@define-color hyprhub_accent #7e9ec9;
+@define-color hyprhub_accent_text #12151c;
+@define-color hyprhub_outline #303746;
+@define-color hyprhub_bad #c7828b;
+@define-color hyprhub_good #88b392;
+
+window,
+dialog,
+.background {
+    background-color: rgba(21, 24, 32, 0.94);
+    color: #d4d9e3;
+    font-family: "HyprHub Sans", sans-serif;
+}
+
+headerbar,
+.titlebar {
+    background-color: rgba(27, 31, 41, 0.96);
+    border-bottom: 1px solid rgba(212, 217, 227, 0.08);
+    box-shadow: none;
+    min-height: 38px;
+}
+
+.thunar,
+.thunar window,
+.thunar .standard-view,
+treeview.view {
+    background-color: rgba(21, 24, 32, 0.94);
+    color: #d4d9e3;
+}
+
+.thunar .sidebar,
+.thunar scrolledwindow.sidebar,
+.thunar .sidebar treeview.view,
+placessidebar,
+placessidebar list {
+    background-color: rgba(27, 31, 41, 0.96);
+    color: #8e97aa;
+    border-right: 1px solid rgba(212, 217, 227, 0.08);
+}
+
+.thunar .sidebar row,
+placessidebar row {
+    border-radius: 8px;
+    margin: 2px 6px;
+    padding: 4px 8px;
+    color: #8e97aa;
+}
+
+.thunar .sidebar row:hover,
+placessidebar row:hover {
+    background-color: rgba(212, 217, 227, 0.06);
+    color: #d4d9e3;
+}
+
+.thunar .sidebar row:selected,
+placessidebar row:selected,
+treeview.view:selected,
+row:selected {
+    background-color: rgba(126, 158, 201, 0.18);
+    color: #d4d9e3;
+    border-radius: 8px;
+}
+
+.thunar toolbar,
+.thunar .location-toolbar,
+.path-bar {
+    background-color: transparent;
+    border-bottom: 1px solid rgba(212, 217, 227, 0.08);
+    padding: 4px 6px;
+}
+
+button,
+entry {
+    border-radius: 7px;
+    border: 1px solid rgba(212, 217, 227, 0.08);
+    background-color: #232836;
+    color: #d4d9e3;
+    box-shadow: none;
+}
+
+button:hover {
+    background-color: rgba(212, 217, 227, 0.06);
+    border-color: #303746;
+}
+
+button.suggested-action,
+button:checked {
+    background-color: #7e9ec9;
+    color: #12151c;
+    border-color: transparent;
+}
+
+button.destructive-action {
+    background-color: #c7828b;
+    color: #12151c;
+    border-color: transparent;
+}
+
+entry:focus {
+    border-color: #7e9ec9;
+    outline: none;
+}
+
+menu,
+popover,
+popover > contents {
+    background-color: #1b1f29;
+    border: 1px solid rgba(212, 217, 227, 0.08);
+    border-radius: 8px;
+    padding: 4px;
+    color: #d4d9e3;
+}
+
+menuitem,
+modelbutton {
+    border-radius: 6px;
+    padding: 5px 10px;
+}
+
+menuitem:hover,
+modelbutton:hover {
+    background-color: rgba(212, 217, 227, 0.06);
+    color: #d4d9e3;
+}
+
+scrollbar slider {
+    min-width: 6px;
+    min-height: 6px;
+    border-radius: 999px;
+    background-color: #303746;
+    opacity: 0.5;
+}
+
+scrollbar slider:hover {
+    background-color: #8e97aa;
+    opacity: 0.8;
+}
+
+statusbar {
+    background-color: rgba(27, 31, 41, 0.96);
+    border-top: 1px solid rgba(212, 217, 227, 0.08);
+    color: #8e97aa;
+    font-size: 11px;
+}

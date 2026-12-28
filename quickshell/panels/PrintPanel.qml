@@ -120,7 +120,7 @@ Scope {
     HyprlandFocusGrab {
         active: root.shown
         windows: [win]
-        onCleared: root.close()
+        onCleared: Focus.closeOnBlur(function() { root.close(); })
     }
 
     PanelWindow {

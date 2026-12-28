@@ -1,0 +1,62 @@
+/* HyprHub Apple — Quiet Rofi Theme */
+* {
+    bg: #1c1c1e;
+    surface: #242426;
+    surface2: #2e2e32;
+    fg: #e2e2e6;
+    fg-dim: #94949c;
+    accent: #5c8ec4;
+    border-col: #3a3a40;
+    font: "HyprHub Sans 12";
+}
+
+window {
+    background-color: @bg;
+    border: 1px solid;
+    border-color: @border-col;
+    border-radius: 14px;
+    padding: 12px;
+    width: 540px;
+}
+
+inputbar {
+    background-color: @surface;
+    border-radius: 9px;
+    padding: 9px 13px;
+    margin: 0px 0px 8px 0px;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    text-color: @accent;
+    margin: 0px 10px 0px 0px;
+}
+
+entry {
+    text-color: @fg;
+    placeholder: "Qidirish...";
+    placeholder-color: @fg-dim;
+}
+
+listview {
+    lines: 8;
+    spacing: 3px;
+    scrollbar: false;
+}
+
+element {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background-color: transparent;
+    text-color: @fg-dim;
+}
+
+element selected {
+    background-color: @surface2;
+    text-color: @fg;
+}
+
+element-icon {
+    size: 20px;
+    margin: 0px 10px 0px 0px;
+}

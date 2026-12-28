@@ -12,6 +12,7 @@ Scope {
     id: root
 
     property bool shown: false
+    property bool aboutOpen: false
     property bool retiring: false
     signal openTool(string tool)
     function tool(name) { root.close(); root.openTool(name); }
@@ -22,7 +23,7 @@ Scope {
     WeatherHold { active: root.shown }
 
     function toggle() { root.shown = !root.shown; }
-    function close()  { root.shown = false; }
+    function close()  { root.aboutOpen = false; root.shown = false; }
 
     onShownChanged: {
         Sfx.panel(root.shown);
@@ -43,7 +44,7 @@ Scope {
     HyprlandFocusGrab {
         active: root.shown
         windows: [win]
-        onCleared: root.close()
+        onCleared: Focus.closeOnBlur(function() { root.close(); })
     }
 
     PanelWindow {
@@ -115,7 +116,7 @@ Scope {
                 }
             }
 
-            Keys.onEscapePressed: root.close()
+            Keys.onEscapePressed: { if (root.aboutOpen) root.aboutOpen = false; else root.close(); }
 
             Item {
                 id: head
@@ -177,11 +178,11 @@ Scope {
 
                     IconButton {
                         glyph: "󰋖"
-                        tip: I18n.t("set.guide")
+                        tip: Prefs.language === "uz" ? "Dastur haqida va GitHub" : "About & GitHub"
                         tint: Colors.accentAlt
                         onActivated: {
-                            root.close();
-                            Hyprland.dispatch("global quickshell:guide");
+                            Sfx.tap();
+                            root.aboutOpen = !root.aboutOpen;
                         }
                     }
 
@@ -190,6 +191,172 @@ Scope {
                         tip: I18n.t("act.close")
                         tint: Colors.good
                         onActivated: root.close()
+                    }
+                }
+            }
+
+            // About / Info dialog opened by top-right ? button
+            Rectangle {
+                id: aboutBackdrop
+                anchors.fill: parent
+                z: 40
+                radius: card.radius
+                visible: root.aboutOpen
+                color: Qt.rgba(0, 0, 0, 0.56)
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.aboutOpen = false
+                }
+
+                Rectangle {
+                    id: aboutBox
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width - 48, 430)
+                    height: aboutCol.implicitHeight + 40
+                    radius: Shape.card
+                    color: Qt.rgba(Colors.bg.r, Colors.bg.g, Colors.bg.b, 0.96)
+                    border.width: 1
+                    border.color: Qt.rgba(Colors.outline.r, Colors.outline.g, Colors.outline.b, 0.35)
+                    antialiasing: true
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {} // Swallow clicks inside dialog
+                    }
+
+                    Column {
+                        id: aboutCol
+                        anchors.fill: parent
+                        anchors.margins: 20
+                        spacing: 12
+
+                        Row {
+                            spacing: 12
+                            Rectangle {
+                                width: 42
+                                height: 42
+                                radius: Shape.chip
+                                color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.16)
+                                border.width: 1
+                                border.color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.35)
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: "HH"
+                                    color: Colors.accent
+                                    font.family: root.mono
+                                    font.pixelSize: Fonts.titleSize
+                                }
+                            }
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 2
+                                Text {
+                                    text: "HyprHub Shell v4.1.2"
+                                    color: Colors.fg
+                                    font.family: Fonts.display
+                                    font.pixelSize: Fonts.titleSize
+                                }
+                                Text {
+                                    text: Prefs.language === "uz" ? "Litsenziya: GPL-3.0" : "License: GPL-3.0"
+                                    color: Colors.fgDim
+                                    font.family: Fonts.sans
+                                    font.pixelSize: Fonts.captionSize
+                                }
+                            }
+                        }
+
+                        Text {
+                            width: parent.width
+                            wrapMode: Text.WordWrap
+                            text: Prefs.language === "uz"
+                                ? "Hyprland uchun moslashuvchan (laptop va desktop PC) Quickshell interfeysi: Dynamic Island, macOS uslubidagi Dock, ko‘z himoyasi, avto-qulf, tungi o‘qish va xavfsiz tizim sozlamalari."
+                                : "Adaptive Quickshell desktop shell for Hyprland (laptop and desktop PC) with Dynamic Island, macOS-style Dock, Eye Care, auto-lock, night reading, and safe system settings."
+                            color: Colors.fg
+                            font.family: Fonts.sans
+                            font.pixelSize: Fonts.bodySize
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 38
+                            radius: Shape.chip
+                            color: ghHover.hovered
+                                ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.28)
+                                : Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.16)
+                            border.width: 1
+                            border.color: Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.45)
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "GitHub: github.com/hyprHub/quickshell"
+                                color: Colors.accent
+                                font.family: Fonts.sans
+                                font.pixelSize: Fonts.bodySize
+                                font.weight: Font.Medium
+                            }
+                            HoverHandler { id: ghHover }
+                            TapHandler {
+                                onTapped: {
+                                    Sfx.tap();
+                                    Quickshell.execDetached(["xdg-open", "https://github.com/hyprHub/quickshell"]);
+                                }
+                            }
+                        }
+
+                        Row {
+                            anchors.right: parent.right
+                            spacing: 8
+
+                            Rectangle {
+                                width: guideBtnTxt.implicitWidth + 24
+                                height: 32
+                                radius: Shape.chip
+                                color: guideBtnHover.hovered
+                                    ? Qt.rgba(Colors.fg.r, Colors.fg.g, Colors.fg.b, 0.14)
+                                    : Qt.rgba(Colors.fg.r, Colors.fg.g, Colors.fg.b, 0.08)
+                                Text {
+                                    id: guideBtnTxt
+                                    anchors.centerIn: parent
+                                    text: Prefs.language === "uz" ? "Qo‘llanma" : "Guide"
+                                    color: Colors.fg
+                                    font.family: Fonts.sans
+                                    font.pixelSize: Fonts.bodySize - 1
+                                }
+                                HoverHandler { id: guideBtnHover }
+                                TapHandler {
+                                    onTapped: {
+                                        Sfx.tap();
+                                        root.close();
+                                        Hyprland.dispatch("global quickshell:guide");
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                width: closeBtnTxt.implicitWidth + 24
+                                height: 32
+                                radius: Shape.chip
+                                color: closeBtnHover.hovered
+                                    ? Qt.rgba(Colors.good.r, Colors.good.g, Colors.good.b, 0.28)
+                                    : Qt.rgba(Colors.good.r, Colors.good.g, Colors.good.b, 0.16)
+                                Text {
+                                    id: closeBtnTxt
+                                    anchors.centerIn: parent
+                                    text: Prefs.language === "uz" ? "Yopish" : "Close"
+                                    color: Colors.good
+                                    font.family: Fonts.sans
+                                    font.pixelSize: Fonts.bodySize - 1
+                                }
+                                HoverHandler { id: closeBtnHover }
+                                TapHandler {
+                                    onTapped: {
+                                        Sfx.tap();
+                                        root.aboutOpen = false;
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             }
