@@ -1,68 +1,170 @@
+<div align="center">
+
+**English** | [O‘zbekcha](README.uz.md)
+
 # HyprHub Shell
 
-Arch Linux va Hyprland uchun modulli, apparatga avtonom moslashadigan Quickshell ish stoli muhiti.
+**A modular, hardware-aware Quickshell desktop for Arch Linux + Hyprland**
 
-Repozitoriy: `https://github.com/hyprHub/quickshell.git`
-Versiya: `v4.0.2`
-Litsenziya: `GPL-3.0` (`LICENSE` fayliga qarang)
+[![CI](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml/badge.svg)](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-4.1.24-7e9ec9)
+![License](https://img.shields.io/badge/license-GPL--3.0-88b392)
+![Platform](https://img.shields.io/badge/Arch_Linux-Hyprland-1793d1?logo=archlinux&logoColor=white)
 
-## Asosiy imkoniyatlar
+[Screenshots](#screenshots) • [Features](#features) • [Installation](#installation) • [Keybindings](#keybindings) • [Rollback](#backup-and-rollback) • [Contributing](CONTRIBUTING.md)
 
-- **Avtonom Laptop va Desktop PC aniqlagichi (`scripts/hw_profile.py`)**: o‘rnatish vaqtida batareya, ekran yorug‘ligi (`backlight`) va GPU turini (Intel, AMD, NVIDIA/RTX, Hybrid) avtomatik aniqlab, `~/.config/hypr/hyprhub/hardware.lua` faylini yaratadi.
-- **Silliq boshqaruv va Dynamic Island**: chap va o‘ng panellar, `QsMenuOpener` asosidagi haqiqiy tray menyulari, HDMI/Display menejeri (`Monitor` bo‘limi), tizim ovozini yozib olish (`recorder.py`).
-- **Avto-qulf va `hyprlock` (`scripts/lock_config.py`, `services/LockConfig.qml`)**: 5 daqiqa harakatsizlikda qulflash, 6 daqiqada `DPMS off`, uyg‘onganda va uxlashdan oldin qulfni saqlash, hamda `Settings` ichida to‘liq ko‘rinish va vaqt sozlamalari.
-- **Ko‘z himoyasi (`services/EyeCare.qml`, `overlays/EyeCareOverlay.qml`)**: Quickshell ichiga integratsiya qilingan tanaffus taymeri (uxlashdan keyingi vaqt sakrashidan himoyalangan), Dynamic Island xabarlari va `Settings` boshqaruvi.
-- **Tungi o‘qish rejimi (`services/NightRead.qml`)**: `wlsunset`/`hyprsunset` va QML fallback bilan 2200K–5500K oralig‘i.
-- **Kursor tuzatishi (`scripts/cursor_theme.py`)**: XCursor va Hyprcursor mavzularini farqlaydi, `HYPRCURSOR_THEME` ni faqat `manifest.hl` mavjud bo‘lganda o‘rnatadi, GTK 3/4, Qt, XWayland va DBus ga qo‘llaydi.
-- **Tezkor ishga tushirish va bufer**: `Win + R` (Quickshell Launcher, Rofi zaxirasi bilan), `Win + V` (Rofi clipboard menyusi), `Win + Tab` (Overview), `Alt + S` (to‘g‘ridan-to‘g‘ri skrinshot, nusxa olish va xabarnoma).
+</div>
 
-## O‘rnatish
+---
+
+## Screenshots
+
+<div align="center">
+
+<img src="assets/desktop.png" width="100%" alt="Desktop">
+
+<img src="assets/island.gif" width="480" alt="Dynamic Island"><br><sub>Dynamic Island</sub>
+
+</div>
+
+<table>
+<tr>
+<td align="center" width="50%"><img src="assets/wifi.gif" width="100%" alt="Wi-Fi panel"><br><sub>Wi-Fi panel</sub></td>
+<td align="center" width="50%"><img src="assets/audio.gif" width="100%" alt="Audio panel"><br><sub>Audio panel</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="assets/power-menu.gif" width="100%" alt="Power menu"><br><sub>Power menu</sub></td>
+<td align="center" width="50%"><img src="assets/settings.gif" width="100%" alt="Settings"><br><sub>Settings</sub></td>
+</tr>
+<tr>
+<td align="center" width="50%"><img src="assets/quick-control.png" width="100%" alt="Quick control"><br><sub>Quick control</sub></td>
+<td align="center" width="50%"><img src="assets/system-center.png" width="100%" alt="System center"><br><sub>System center</sub></td>
+</tr>
+</table>
+
+## Features
+
+| Module | Description |
+|---|---|
+| **Panels and Dynamic Island** | Left and right panels, central island, tray menus, notifications |
+| **Hardware profile** | Auto-detects laptop or desktop, battery, backlight and GPU (Intel, AMD, NVIDIA, hybrid) |
+| **Lock screen** | `hypridle` + `hyprlock`, appearance and timeouts configured in `Settings` |
+| **Eye care** | Break timer and night reading mode |
+| **Display and media** | Monitor manager, screenshots, system audio recording |
+| **Themes** | Dusk Slate (`native`) and Matte Graphite (`apple`), custom icons and fonts |
+
+## Installation
+
+### 1. Packages
+
+```bash
+sudo pacman -S --needed hyprland hypridle hyprlock python rofi cliphist \
+  wl-clipboard grim slurp libnotify pipewire wireplumber networkmanager \
+  bluez bluez-utils qt6-5compat qt6-svg qt6-wayland qt6ct jq curl rsync \
+  kitty thunar btop fastfetch wf-recorder
+```
+
+For Quickshell and night mode:
+
+```bash
+paru -S --needed quickshell hyprsunset
+```
+
+On laptops, also install `brightnessctl`.
+
+### 2. HyprHub Shell
 
 ```bash
 git clone https://github.com/hyprHub/quickshell.git
 cd quickshell
+bash install.sh --dry-run   # preview first
 bash install.sh
 hyprhub-shell restart
 ```
 
-`install.sh` hech narsani o‘chirib yubormaydi: avval `~/.config/hyprhub-backups/backup-<sana>/` papkasiga to‘liq zaxira oladi, symlinklarni rad etadi, mavjud `lock-config.json` va `hyprhub-cursor.json` sozlamalaringizni saqlaydi, hamda oxirida aniq **rollback** buyrug‘ini ko‘rsatadi.
+> [!IMPORTANT]
+> The installer replaces `~/.config/quickshell` and `~/.config/hypr/hyprland.lua`. A full backup is made first, but you will need to re-apply your personal changes.
 
-## Tuzilishi
+> [!NOTE]
+> Make sure `~/.local/bin` is in your `PATH`.
 
-```text
-quickshell/
-├── .github/workflows/ci.yml   # Avtomatik tekshiruv (CI)
-├── hyprland/
-│   ├── hyprland.lua           # Apparatga bog'liq bo'lmagan Hyprland Lua config
-│   ├── hypridle.conf          # Standart avto-qulf qoidalari
-│   └── hyprlock.conf          # HyprHub dizayniga mos qulf ekrani
-├── rofi/                      # Rofi temalari va clipboard-menu
-├── quickshell/                # Quickshell (QML, Python, Bash, shriftlar, ikonlar)
-├── install.sh                 # Avtonom zaxira va o'rnatish skripti
-├── CONTRIBUTING.md
-├── LICENSE
-└── NOTICE.md
-```
+### Installer options
 
-## Asosiy tugmalar
+| Option | Action |
+|---|---|
+| `--dry-run` | Shows the steps without changing anything |
+| `--backup-only` | Creates a backup only |
+| `--skip-deps` | Skips the package step |
+| `--help` | Help |
 
-| Tugma | Vazifasi |
+Disable colors: `NO_COLOR=1 bash install.sh`
+
+## Keybindings
+
+| Keys | Action |
 |---|---|
 | `SUPER + Return` | Terminal (`kitty`) |
-| `SUPER + R` | Launcher (Rofi zaxirasi bilan) |
-| `SUPER + TAB` | Overview (oynalar ko‘rinishi) |
-| `SUPER + V` | Clipboard tarixi (Rofi) |
-| `SUPER + L` | Ekranni qulflash (`hyprhub-lock`) |
-| `ALT + N` | Tungi o‘qish rejimi |
-| `ALT + S` | Hudud skrinshoti (nusxa va xabarnoma) |
+| `SUPER + R` | Launcher (fallback: Rofi) |
+| `SUPER + Tab` | Overview |
+| `SUPER + E` | File manager (`thunar`) |
+| `SUPER + V` | Clipboard history |
+| `SUPER + L` | Lock screen |
+| `SUPER + Q` | Close window |
+| `SUPER + W` | Fullscreen |
+| `SUPER + P` | Toggle floating |
+| `SUPER + J` | Toggle split |
+| `SUPER + M` | Exit Hyprland |
+| `SUPER + B` | Wallpaper (`waypaper`) |
+| `SUPER + F` / `SUPER + T` | Firefox / Telegram |
+| `ALT + C` | VS Code |
+| `ALT + N` | Night reading mode |
+| `ALT + S` or `Print` | Area screenshot |
+| `SHIFT + Print` | Full-screen screenshot |
+| `SUPER + Arrows` | Move focus |
+| `SUPER + SHIFT + Arrows` | Move window |
+| `SUPER + S` | Special workspace |
 
-## Talab qilinadigan va ixtiyoriy paketlar
+Screenshots are saved to `~/Pictures/Screenshots` and copied to the clipboard.
 
-- Asosiy: `hyprland`, `quickshell`, `python`, `hypridle`, `hyprlock`
-- Ixtiyoriy: `rofi`, `cliphist`, `wl-clipboard`, `grim`, `slurp`, `brightnessctl`, `wlsunset` yoki `hyprsunset`
-- GPU bo‘yicha (faqat tavsiya): Intel (`intel-media-driver`), AMD (`libva-mesa-driver`), NVIDIA/RTX (`nvidia-utils`, `libva-nvidia-driver`)
+> `firefox`, `Telegram`, `code` and `waypaper` must be installed separately.
 
-## Tekshiruv (CI)
+## Themes
+
+```bash
+hyprhub-theme apply native   # Dusk Slate
+hyprhub-theme apply apple    # Matte Graphite
+```
+
+## Backup and rollback
+
+Every install creates a backup in `~/.config/hyprhub-backups/backup-<YYYYMMDD-HHMMSS>/`:
+
+```bash
+bash ~/.config/hyprhub-backups/backup-<date>/restore.sh
+hyprhub-shell restart
+```
+
+## Project structure
+
+```text
+.
+├── .github/workflows/   # CI
+├── hyprland/            # hyprland.lua, hypridle.conf, hyprlock.conf
+├── quickshell/          # QML shell, scripts, bin, assets
+├── rofi/                # Themes and clipboard-menu
+├── themes/              # native, apple, icons
+└── install.sh           # Backup and install
+```
+
+## Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| `hyprhub-shell: command not found` | Add `~/.local/bin` to your `PATH` |
+| Shell does not start | Run `qs -p ~/.config/quickshell` to see the error |
+| Installation error | Check `~/.local/state/hyprhub-shell/install.log` |
+
+## Development
 
 ```bash
 bash -n install.sh
@@ -70,6 +172,8 @@ find quickshell/scripts -name '*.py' -exec python3 -m py_compile {} +
 (cd quickshell && sha256sum -c --quiet CHECKSUMS.sha256)
 ```
 
-## Litsenziya
+Guidelines: [CONTRIBUTING.md](CONTRIBUTING.md)
 
-Loyiha **GPL-3.0** litsenziyasi ostida tarqatiladi. Uchinchi tomon shriftlari (SIL OFL) va ikonkalar (ISC) litsenziyalari `NOTICE.md` hamda `quickshell/assets/fonts/` ichida saqlangan.
+## License
+
+[GPL-3.0](LICENSE). Third-party fonts (SIL OFL) and icons (ISC): [NOTICE.md](NOTICE.md)
