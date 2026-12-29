@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# HyprHub Shell v4.1.20 installer
+# HyprHub Shell v4.1.21 installer
 # Repository: https://github.com/hyprHub/quickshell.git
 #
 # Usage:
@@ -14,7 +14,7 @@ set -euo pipefail
 #   Every run writes an executable restore.sh inside:
 #     ~/.config/hyprhub-backups/backup-<YYYYMMDD-HHMMSS>/restore.sh
 
-readonly VERSION="4.1.20"
+readonly VERSION="4.1.21"
 readonly REPO_URL="https://github.com/hyprHub/quickshell"
 readonly TOTAL_STEPS=10
 
@@ -194,6 +194,15 @@ info() { printf '  %s->%s    %s%s%s\n' "$C_MUTED" "$C_RESET" "$C_FG" "$*" "$C_RE
 kv()   { printf '        %s%-16s%s %s%s%s\n' "$C_MUTED" "$1" "$C_RESET" "$C_FG" "$2" "$C_RESET"; }
 warn() { printf '  %swarn%s  %s%s%s\n' "$C_WARN" "$C_RESET" "$C_WARN" "$*" "$C_RESET" >&2; }
 die()  { printf '\n  %serr%s   %s%s%s\n\n' "$C_BAD" "$C_RESET" "$C_BAD" "$*" "$C_RESET" >&2; exit 1; }
+
+INSTALL_LOG="${XDG_STATE_HOME:-${HOME}/.local/state}/hyprhub-shell/install.log"
+run_quiet() {
+    mkdir -p "$(dirname "$INSTALL_LOG")" 2>/dev/null || true
+    if "$@" >>"$INSTALL_LOG" 2>&1; then
+        return 0
+    fi
+    return 1
+}
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -466,10 +475,10 @@ install_deps() {
             info "[dry-run] sudo pacman -S --needed --noconfirm ${missing_repo[*]}"
         else
             info "O'rnatilmoqda (${#missing_repo[@]} ta paket): ${missing_repo[*]}"
-            if sudo pacman -S --needed --noconfirm "${missing_repo[@]}"; then
+            if run_quiet sudo pacman -S --needed --noconfirm "${missing_repo[@]}"; then
                 ok "rasmiy Arch paketlari o'rnatildi"
             else
-                warn "ba'zi rasmiy paketlarni o'rnatishda xatolik yuz berdi"
+                warn "ba'zi rasmiy paketlarni o'rnatishda xatolik (log: $INSTALL_LOG)"
             fi
         fi
     else
@@ -497,10 +506,10 @@ install_deps() {
                 info "[dry-run] $aur_helper -S --needed --noconfirm ${missing_aur[*]}"
             else
                 info "AUR orqali o'rnatilmoqda: ${missing_aur[*]}"
-                if "$aur_helper" -S --needed --noconfirm "${missing_aur[@]}"; then
+                if run_quiet "$aur_helper" -S --needed --noconfirm "${missing_aur[@]}"; then
                     ok "AUR paketlari o'rnatildi"
                 else
-                    warn "AUR paketlarini o'rnatishda xato: ${missing_aur[*]}"
+                    warn "AUR xato: ${missing_aur[*]} (log: $INSTALL_LOG)"
                 fi
             fi
         else
@@ -771,4 +780,7 @@ printf '    %shyprhub-theme apply native%s  %s(Dusk Slate)%s\n' "$C_ACCENT" "$C_
 printf '    %shyprhub-theme apply apple%s   %s(Matte Graphite)%s\n' "$C_ACCENT" "$C_RESET" "$C_MUTED" "$C_RESET"
 
 printf '\n  %sShellni qayta ishga tushirish:%s\n' "$C_BOLD$C_FG" "$C_RESET"
-printf '    %shyprhub-shell restart%s\n\n' "$C_ACCENT" "$C_RESET"
+printf '    %shyprhub-shell restart%s\n' "$C_ACCENT" "$C_RESET"
+if [ -f "$INSTALL_LOG" ]; then
+    printf '  %sLog fayl:%s %s%s%s\n\n' "$C_MUTED" "$C_RESET" "$C_MUTED" "$INSTALL_LOG" "$C_RESET"
+fi
