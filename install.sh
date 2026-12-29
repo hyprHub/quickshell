@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# HyprHub Shell v4.1.21 installer
+# HyprHub Shell v4.1.22 installer
 # Repository: https://github.com/hyprHub/quickshell.git
 #
 # Usage:
@@ -14,7 +14,7 @@ set -euo pipefail
 #   Every run writes an executable restore.sh inside:
 #     ~/.config/hyprhub-backups/backup-<YYYYMMDD-HHMMSS>/restore.sh
 
-readonly VERSION="4.1.21"
+readonly VERSION="4.1.22"
 readonly REPO_URL="https://github.com/hyprHub/quickshell"
 readonly TOTAL_STEPS=10
 
@@ -183,10 +183,32 @@ LOGO
     printf '\n'
 }
 
+draw_progress() {
+    local cur="$1"
+    local total="$2"
+    local label="$3"
+    local width=20
+    local filled=$(( cur * width / total ))
+    local empty=$(( width - filled ))
+    local pct=$(( cur * 100 / total ))
+    local bar_done bar_left
+    bar_done="$(printf '%*s' "$filled" '' | tr ' ' '#')"
+    bar_left="$(printf '%*s' "$empty" '' | tr ' ' '-')"
+    local color="$C_ACCENT"
+    if [ "$cur" -eq "$total" ]; then
+        color="$C_GOOD"
+    fi
+    printf '\n%s[%s%s%s%s]%s %s%3d%%%s %s(%d/%d)%s  %s%s%s\n' \
+        "$C_RULE" "$color" "$bar_done" "$C_RULE" "$bar_left" "$C_RESET" \
+        "$C_BOLD$color" "$pct" "$C_RESET" \
+        "$C_MUTED" "$cur" "$total" "$C_RESET" \
+        "$C_BOLD$C_FG" "$label" "$C_RESET"
+}
+
 step() {
     local idx="$1"
     shift
-    printf '\n%s[%d/%d]%s %s%s%s\n' "$C_ACCENT" "$idx" "$TOTAL_STEPS" "$C_RESET" "$C_BOLD$C_FG" "$*" "$C_RESET"
+    draw_progress "$idx" "$TOTAL_STEPS" "$*"
 }
 
 ok()   { printf '  %sok%s    %s\n' "$C_GOOD" "$C_RESET" "$*"; }
@@ -198,10 +220,25 @@ die()  { printf '\n  %serr%s   %s%s%s\n\n' "$C_BAD" "$C_RESET" "$C_BAD" "$*" "$C
 INSTALL_LOG="${XDG_STATE_HOME:-${HOME}/.local/state}/hyprhub-shell/install.log"
 run_quiet() {
     mkdir -p "$(dirname "$INSTALL_LOG")" 2>/dev/null || true
-    if "$@" >>"$INSTALL_LOG" 2>&1; then
-        return 0
+    if [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ]; then
+        if "$@" >>"$INSTALL_LOG" 2>&1; then
+            return 0
+        fi
+        return 1
     fi
-    return 1
+    local frames=('|' '/' '-' '\')
+    local i=0
+    "$@" >>"$INSTALL_LOG" 2>&1 &
+    local pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        printf '\r  %s[%s]%s %sishlanmoqda...%s' "$C_ACCENT" "${frames[i]}" "$C_RESET" "$C_MUTED" "$C_RESET"
+        i=$(( (i + 1) % 4 ))
+        sleep 0.12
+    done
+    local rc=0
+    wait "$pid" || rc=$?
+    printf '\r\033[K'
+    return "$rc"
 }
 
 # ---------------------------------------------------------------------------

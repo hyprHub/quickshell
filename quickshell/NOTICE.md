@@ -1,6 +1,6 @@
 # HyprHub Shell — notices and licensing
 
-This distribution is **HyprHub Shell** (v4.1.21), maintained under the HyprHub project.
+This distribution is **HyprHub Shell** (v4.1.22), maintained under the HyprHub project.
 Repository: https://github.com/hyprHub/quickshell.git
 
 All custom shell modules, Hyprland Lua integration, Rofi themes, cursor switcher,
