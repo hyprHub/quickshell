@@ -156,7 +156,7 @@ statusbar {
 iconview:selected,
 iconview:selected:focus,
 ExoIconView:selected {
-    background-color: rgba(92, 142, 196, 0.20);
+    background-color: rgba(226, 226, 230, 0.07);
     color: #e2e2e6;
     border-radius: 8px;
     -gtk-icon-effect: none;

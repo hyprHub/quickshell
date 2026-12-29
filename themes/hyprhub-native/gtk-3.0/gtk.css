@@ -62,7 +62,7 @@ placessidebar row:hover {
 placessidebar row:selected,
 treeview.view:selected,
 row:selected {
-    background-color: rgba(126, 158, 201, 0.18);
+    background-color: rgba(212, 217, 227, 0.08);
     color: #d4d9e3;
     border-radius: 8px;
 }
@@ -156,7 +156,7 @@ statusbar {
 iconview:selected,
 iconview:selected:focus,
 ExoIconView:selected {
-    background-color: rgba(126, 158, 201, 0.20);
+    background-color: rgba(212, 217, 227, 0.07);
     color: #d4d9e3;
     border-radius: 8px;
     -gtk-icon-effect: none;
