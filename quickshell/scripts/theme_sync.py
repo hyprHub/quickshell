@@ -158,6 +158,7 @@ def apply_theme(mode: str, themes_root: Path | None = None, live: bool = True) -
         (src_dir / "rofi" / f"{meta['dir']}.rasi", cfg / "rofi" / "themes" / "hyprhub-theme.rasi"),
         (src_dir / "btop" / f"{meta['dir']}.theme", cfg / "btop" / "themes" / "hyprhub.theme"),
         (src_dir / "fastfetch" / "config.jsonc", cfg / "fastfetch" / "config.jsonc"),
+        (src_dir / "fastfetch" / "logo.txt", cfg / "fastfetch" / "logo.txt"),
         (src_dir / "qt6ct" / f"{meta['dir']}.conf", cfg / "qt6ct" / "qt6ct.conf"),
     ]
 

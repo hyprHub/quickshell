@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# HyprHub Shell v4.1.18 installer
+# HyprHub Shell v4.1.20 installer
 # Repository: https://github.com/hyprHub/quickshell.git
 #
 # Usage:
@@ -14,17 +14,19 @@ set -euo pipefail
 #   Every run writes an executable restore.sh inside:
 #     ~/.config/hyprhub-backups/backup-<YYYYMMDD-HHMMSS>/restore.sh
 
-readonly VERSION="4.1.18"
+readonly VERSION="4.1.20"
 readonly REPO_URL="https://github.com/hyprHub/quickshell"
-readonly TOTAL_STEPS=9
+readonly TOTAL_STEPS=10
 
 DRY_RUN=false
 BACKUP_ONLY=false
+SKIP_DEPS=false
 
 for arg in "$@"; do
     case "$arg" in
         --dry-run)      DRY_RUN=true ;;
         --backup-only)  BACKUP_ONLY=true ;;
+        --skip-deps)    SKIP_DEPS=true ;;
         -h|--help)
             cat <<EOF
 HyprHub Shell v${VERSION} o'rnatgich
@@ -33,6 +35,7 @@ Foydalanish:
   ./install.sh                To'liq backup yaratib, barcha komponentlarni o'rnatish
   ./install.sh --backup-only  Faqat hozirgi konfiguratsiyadan to'liq backup olish
   ./install.sh --dry-run      Hech narsa o'zgartirmasdan qadamlarni ko'rish
+  ./install.sh --skip-deps    Paket o'rnatish qadamini o'tkazib yuborish
   ./install.sh --help         Yordam oynasini ko'rsatish
 
 Ranglarni o'chirish: NO_COLOR=1 ./install.sh
@@ -94,8 +97,78 @@ term_rule() {
     printf '%s%s%s\n' "$C_RULE" "------------------------------------------------------------" "$C_RESET"
 }
 
+banner() {
+    local kind="$1"
+    printf '\n%s' "$C_ACCENT"
+    case "$kind" in
+        downloading)
+            cat <<'ASCII'
+.-. .-. . . . . . .   .-. .-. .-. .-. . . .-.        
+|  )| | | | | |\| |   | | |-| |  ) |  |\| |..        
+`-' `-' `.'.' ' ` `-' `-' ` ' `-' `-' ' ` `-'   . . .
+ASCII
+            ;;
+        installing)
+            cat <<'ASCII'
+.-. . . .-. .-. .-. .   .   .-. . . .-.            
+ |  |\| `-.  |  |-| |   |    |  |\| |..            
+`-' ' ` `-'  '  ` ' `-' `-' `-' ' ` `-'   . . .    
+ASCII
+            ;;
+        backup)
+            cat <<'ASCII'
+.-. .-. .-. . . . . .-.                            
+|(  |-| |   |<  | | |-'                            
+`-' ` ' `-' ' ` `-' '                         . . .
+ASCII
+            ;;
+        configuring)
+            cat <<'ASCII'
+.-. .-. . . .-. .-. .-. . . .-. .-. . . .-.        
+|   | | |\| |-   |  |.. | | |(   |  |\| |..        
+`-' `-' ' ` '   `-' `-' `-' ' ` `-' ' ` `-'   . . .
+ASCII
+            ;;
+        verifying)
+            cat <<'ASCII'
+. . .-. .-. .-. .-. . . .-. . . .-.                
+| | |-  |(   |  |-   |   |  |\| |..                
+`.' `-' ' ` `-' '    '  `-' ' ` `-'           . . .
+ASCII
+            ;;
+        done)
+            cat <<'ASCII'
+.-. .-. . . .-.                                    
+|  )| | |\| |-                                     
+`-' `-' ' ` `-'                                    
+ASCII
+            ;;
+    esac
+    printf '%s' "$C_RESET"
+}
+
 print_header() {
-    printf '\n'
+    printf '\n%s' "$C_ACCENT"
+    cat <<'LOGO'
+ ___  ___      ___    ___ ________  ________     
+|\  \|\  \    |\  \  /  /|\   __  \|\   __  \    
+\ \  \\\  \   \ \  \/  / | \  \|\  \ \  \|\  \   
+ \ \   __  \   \ \    / / \ \   ____\ \   _  _\  
+  \ \  \ \  \   \/  /  /   \ \  \___|\ \  \\  \| 
+   \ \__\ \__\__/  / /      \ \__\    \ \__\\ _\ 
+    \|__|\|__|\___/ /        \|__|     \|__|\|__|
+             \|___|/                             
+                                                 
+                                                 
+ ___  ___  ___  ___  ________                    
+|\  \|\  \|\  \|\  \|\   __  \                   
+\ \  \\\  \ \  \\\  \ \  \|\ /_                  
+ \ \   __  \ \  \\\  \ \   __  \                 
+  \ \  \ \  \ \  \\\  \ \  \|\  \                
+   \ \__\ \__\ \_______\ \_______\               
+    \|__|\|__|\|_______|\|_______|               
+LOGO
+    printf '%s' "$C_RESET"
     term_rule
     printf '  %s%sHyprHub Shell%s  %sv%s%s\n' "$C_BOLD" "$C_FG" "$C_RESET" "$C_ACCENT" "$VERSION" "$C_RESET"
     printf '  %s%s%s\n' "$C_MUTED" "$REPO_URL" "$C_RESET"
@@ -103,6 +176,8 @@ print_header() {
         printf '  %sRejim: dry-run (tizimga hech qanday o'\''zgarish kiritilmaydi)%s\n' "$C_WARN" "$C_RESET"
     elif [ "$BACKUP_ONLY" = true ]; then
         printf '  %sRejim: backup-only (faqat to'\''liq zaxira nusxa olinadi)%s\n' "$C_ACCENT" "$C_RESET"
+    elif [ "$SKIP_DEPS" = true ]; then
+        printf '  %sRejim: skip-deps (paketlar o'\''rnatilmaydi)%s\n' "$C_MUTED" "$C_RESET"
     fi
     term_rule
     printf '\n'
@@ -348,21 +423,115 @@ if [ "$BACKUP_ONLY" = true ]; then
 fi
 
 if [ "$DRY_RUN" = true ]; then
-    step 2 "Quickshell va ~/.local/bin skriptlari (dry-run)"
+    # ---------------------------------------------------------------------------
+# 2. Autonomous dependency installation (--noconfirm)
+# ---------------------------------------------------------------------------
+banner downloading
+step 2 "Kerakli paketlar tekshirilmoqda va o'rnatilmoqda (--noconfirm)"
+
+install_deps() {
+    if [ "$SKIP_DEPS" = true ]; then
+        info "--skip-deps: paket o'rnatish o'tkazib yuborildi"
+        return 0
+    fi
+    if [ "$BACKUP_ONLY" = true ]; then
+        info "--backup-only: paket o'rnatish o'tkazib yuborildi"
+        return 0
+    fi
+    if ! command -v pacman >/dev/null 2>&1; then
+        warn "pacman topilmadi (Arch bo'lmagan tizim). Paketlarni qo'lda o'rnating."
+        return 0
+    fi
+
+    local repo_pkgs=(
+        hypridle hyprlock rofi cliphist wl-clipboard grim slurp
+        libpulse pipewire wireplumber networkmanager bluez bluez-utils
+        python libnotify ttf-jetbrains-mono-nerd qt6-5compat qt6-svg
+        qt6-wayland qt6ct jq curl rsync
+    )
+    if [ "${HW_HAS_BL:-false}" = "true" ]; then
+        repo_pkgs+=(brightnessctl)
+    fi
+
+    local missing_repo=()
+    local pkg
+    for pkg in "${repo_pkgs[@]}"; do
+        if ! pacman -Qi "$pkg" >/dev/null 2>&1; then
+            missing_repo+=("$pkg")
+        fi
+    done
+
+    if [ "${#missing_repo[@]}" -gt 0 ]; then
+        if [ "$DRY_RUN" = true ]; then
+            info "[dry-run] sudo pacman -S --needed --noconfirm ${missing_repo[*]}"
+        else
+            info "O'rnatilmoqda (${#missing_repo[@]} ta paket): ${missing_repo[*]}"
+            if sudo pacman -S --needed --noconfirm "${missing_repo[@]}"; then
+                ok "rasmiy Arch paketlari o'rnatildi"
+            else
+                warn "ba'zi rasmiy paketlarni o'rnatishda xatolik yuz berdi"
+            fi
+        fi
+    else
+        ok "barcha rasmiy Arch paketlari allaqachon o'rnatilgan"
+    fi
+
+    local aur_helper=""
+    if command -v paru >/dev/null 2>&1; then
+        aur_helper="paru"
+    elif command -v yay >/dev/null 2>&1; then
+        aur_helper="yay"
+    fi
+
+    local missing_aur=()
+    if ! command -v qs >/dev/null 2>&1; then
+        missing_aur+=(quickshell)
+    fi
+    if ! command -v hyprsunset >/dev/null 2>&1 && ! command -v wlsunset >/dev/null 2>&1; then
+        missing_aur+=(hyprsunset)
+    fi
+
+    if [ "${#missing_aur[@]}" -gt 0 ]; then
+        if [ -n "$aur_helper" ]; then
+            if [ "$DRY_RUN" = true ]; then
+                info "[dry-run] $aur_helper -S --needed --noconfirm ${missing_aur[*]}"
+            else
+                info "AUR orqali o'rnatilmoqda: ${missing_aur[*]}"
+                if "$aur_helper" -S --needed --noconfirm "${missing_aur[@]}"; then
+                    ok "AUR paketlari o'rnatildi"
+                else
+                    warn "AUR paketlarini o'rnatishda xato: ${missing_aur[*]}"
+                fi
+            fi
+        else
+            warn "AUR yordamchisi (paru/yay) topilmadi. Qo'lda o'rnating: ${missing_aur[*]}"
+        fi
+    else
+        ok "quickshell va yordamchi vositalar mavjud"
+    fi
+}
+
+install_deps
+
+banner backup
+step 3 "Quickshell va ~/.local/bin skriptlari (dry-run)"
     info "O'rnatiladi -> ${QS_DST}"
-    step 3 "Qurilma va GPU profili (dry-run)"
+    banner installing
+step 4 "Qurilma va GPU profili (dry-run)"
     info "scripts/hw_profile.py ishga tushiriladi"
-    step 4 "HyprHub shriftlari (dry-run)"
+    step 5 "HyprHub shriftlari (dry-run)"
     info "O'rnatiladi -> ${FONTS_DST}"
-    step 5 "Dusk Slate / Matte Graphite temalari va ikonlar (dry-run)"
+    step 6 "Dusk Slate / Matte Graphite temalari va ikonlar (dry-run)"
     info "Temalar -> ${THEMES_DST}"
     info "Ikonlar -> ${ICONS_DST}/HyprHub-{Native,Apple}"
-    step 6 "Hyprland, hypridle va hyprlock configlari (dry-run)"
+    banner configuring
+step 7 "Hyprland, hypridle va hyprlock configlari (dry-run)"
     info "O'rnatiladi -> $(dirname "$HYPR_DST")"
-    step 7 "Rofi temalari va clipboard-menu (dry-run)"
+    step 8 "Rofi temalari va clipboard-menu (dry-run)"
     info "O'rnatiladi -> ${ROFI_THEMES_DST}"
-    step 8 "Checksum tekshiruvi (dry-run)"
-    step 9 "Hyprland reload va yakunlash (dry-run)"
+    banner verifying
+step 9 "Checksum tekshiruvi (dry-run)"
+    step 10 "Hyprland reload va yakunlash (dry-run)"
     printf '\n'
     term_rule
     printf '  %sDry-run yakunlandi%s (hech qanday fayl o'\''zgartirilmadi)\n' "$C_BOLD$C_GOOD" "$C_RESET"
@@ -374,7 +543,7 @@ fi
 # ---------------------------------------------------------------------------
 # 2. Install Quickshell and ~/.local/bin scripts
 # ---------------------------------------------------------------------------
-step 2 "Quickshell va ~/.local/bin skriptlari o'rnatilmoqda"
+step 3 "Quickshell va ~/.local/bin skriptlari o'rnatilmoqda"
 
 mkdir -p "$XDG_CFG" "$(dirname "$HYPR_DST")" "$(dirname "$HYPR_HW_DST")" \
          "$HYPRHUB_CFG_DST" "$ROFI_THEMES_DST" "$BIN_DST" "$FONTS_DST" \
@@ -414,7 +583,7 @@ rm -rf "${HOME}/.cache/protect-eyes"
 # ---------------------------------------------------------------------------
 # 3. Auto-detect hardware profile
 # ---------------------------------------------------------------------------
-step 3 "Qurilma va GPU profili aniqlanmoqda"
+step 4 "Qurilma va GPU profili aniqlanmoqda"
 
 HW_FORM="laptop"
 HW_GPU="generic"
@@ -456,7 +625,7 @@ fi
 # ---------------------------------------------------------------------------
 # 4. Install HyprHub fonts
 # ---------------------------------------------------------------------------
-step 4 "HyprHub shriftlari o'rnatilmoqda"
+step 5 "HyprHub shriftlari o'rnatilmoqda"
 
 if [ -d "${QS_DST}/assets/fonts" ]; then
     cp -f "${QS_DST}/assets/fonts/"HyprHub*.ttf "$FONTS_DST/" 2>/dev/null || true
@@ -471,7 +640,7 @@ fi
 # ---------------------------------------------------------------------------
 # 5. Install HyprHub calm theme suite & custom SVG icon packs
 # ---------------------------------------------------------------------------
-step 5 "Temalar va ikon paketlari o'rnatilmoqda"
+step 6 "Temalar va ikon paketlari o'rnatilmoqda"
 
 if [ -d "$THEMES_SRC" ]; then
     if [ -L "$THEMES_DST" ]; then
@@ -502,7 +671,7 @@ fi
 # ---------------------------------------------------------------------------
 # 6. Install Hyprland, hypridle, and hyprlock configs
 # ---------------------------------------------------------------------------
-step 6 "Hyprland, hypridle va hyprlock configlari o'rnatilmoqda"
+step 7 "Hyprland, hypridle va hyprlock configlari o'rnatilmoqda"
 
 install -m 0644 "$HYPR_SRC" "$HYPR_DST"
 ok "hyprland.lua -> ${HYPR_DST}"
@@ -522,7 +691,7 @@ fi
 # ---------------------------------------------------------------------------
 # 7. Install Rofi themes & clipboard-menu
 # ---------------------------------------------------------------------------
-step 7 "Rofi temalari va clipboard-menu o'rnatilmoqda"
+step 8 "Rofi temalari va clipboard-menu o'rnatilmoqda"
 
 install -m 0644 "${ROFI_THEMES_SRC}/grid.rasi" "${ROFI_THEMES_DST}/grid.rasi"
 install -m 0644 "${ROFI_THEMES_SRC}/clipboard.rasi" "${ROFI_THEMES_DST}/clipboard.rasi"
@@ -532,7 +701,7 @@ ok "grid.rasi, clipboard.rasi va clipboard-menu o'rnatildi"
 # ---------------------------------------------------------------------------
 # 8. Integrity verification & runtime tool check
 # ---------------------------------------------------------------------------
-step 8 "Butunlik va tizim vositalari tekshirilmoqda"
+step 9 "Butunlik va tizim vositalari tekshirilmoqda"
 
 if command -v sha256sum >/dev/null 2>&1 && [ -f "${QS_DST}/CHECKSUMS.sha256" ]; then
     if (cd "$QS_DST" && sha256sum -c --quiet CHECKSUMS.sha256); then
@@ -563,7 +732,7 @@ fi
 # ---------------------------------------------------------------------------
 # 9. Safe reload for live Hyprland session
 # ---------------------------------------------------------------------------
-step 9 "Jonli sessiya yangilanmoqda"
+step 10 "Jonli sessiya yangilanmoqda"
 
 if command -v hyprctl >/dev/null 2>&1 && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
     if hyprctl reload >/dev/null 2>&1; then
@@ -583,6 +752,7 @@ fi
 # ---------------------------------------------------------------------------
 # Final summary
 # ---------------------------------------------------------------------------
+banner done
 printf '\n'
 term_rule
 printf '  %s%sO'\''rnatish yakunlandi%s  %sv%s (%s, GPU: %s)%s\n' \

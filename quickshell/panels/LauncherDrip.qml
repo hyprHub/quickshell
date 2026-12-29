@@ -95,55 +95,18 @@ Item {
         visible: opacity > 0.01
     }
 
-    Item {
-        id: host
-        x: drip.cx - 320
-        y: drip.base - 24
-        width: 640
-        height: 300
-
-        Item {
-            id: twin
-            property bool isBlob: true
-            width: Math.min(drip.isleW - 44, 260)
-            height: 8
-            x: drip.cx - width / 2 - host.x
-            y: drip.base - 8 - host.y
-            visible: drip.g > 0.005
-            onXChanged: goo.requestSync()
-            onYChanged: goo.requestSync()
-            onWidthChanged: goo.requestSync()
-            onVisibleChanged: goo.requestSync()
-        }
-
-        Item {
-            id: body
-            property bool isBlob: true
-            width: drip.bw
-            height: drip.bh
-            x: drip.cx - width / 2 - host.x
-            y: drip.by - host.y
-            visible: drip.g > 0.005
-            onXChanged: goo.requestSync()
-            onYChanged: goo.requestSync()
-            onWidthChanged: goo.requestSync()
-            onHeightChanged: goo.requestSync()
-            onVisibleChanged: goo.requestSync()
-        }
-    }
-
-    Blobs {
-        id: goo
-        host: host
-        fuse: 22
-        corner: 28
-        shadow: false
-        fillColor: Colors.bg
-        fillAlpha: 0.96
-        stroke: 1
-        strokeColor: Colors.outline
-        strokeAlpha: 0.45
-        visible: count > 0 && drip.g > 0.005
+    Rectangle {
+        id: backdrop
+        x: drip.cx - drip.bw / 2
+        y: drip.by
+        width: drip.bw
+        height: drip.bh
+        radius: Math.min(28, height / 2)
+        color: Colors.alpha(Colors.bg, 0.96)
+        border.width: 1
+        border.color: Colors.alpha(Colors.outline, 0.45)
+        opacity: drip.g
+        visible: opacity > 0.01
     }
 
     ClippingRectangle {
