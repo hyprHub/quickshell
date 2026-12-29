@@ -82,8 +82,96 @@ Column {
         currentIndex: root.choices.indexOf(root.selected)
         onActivated: (index) => root.selected = root.choices[index]
         enabled: root.choices.length > 0 && !root.busy
+        opacity: enabled ? 1.0 : 0.55
         font.family: Fonts.display
-        font.pixelSize: Fonts.captionSize
+        font.pixelSize: Fonts.bodySize - 1
+
+        contentItem: Text {
+            leftPadding: 14
+            rightPadding: 34
+            text: themeBox.displayText !== "" ? themeBox.displayText : (root.selected || I18n.t("settings.cursorNoThemes"))
+            color: Colors.fg
+            font: themeBox.font
+            verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
+        }
+
+        indicator: Text {
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            text: "󰅀"
+            color: (themeBox.popup.visible || themeBox.hovered) ? Colors.accent : Colors.fgDim
+            font.family: Fonts.display
+            font.pixelSize: Fonts.bodySize
+            rotation: themeBox.popup.visible ? 180 : 0
+            Behavior on rotation { enabled: !Motion.reducedMotion; NumberAnimation { duration: Motion.fast } }
+        }
+
+        background: Rectangle {
+            implicitHeight: 40
+            radius: Shape.field
+            color: themeBox.popup.visible || themeBox.hovered
+                ? Qt.rgba(Colors.bgAlt.r, Colors.bgAlt.g, Colors.bgAlt.b, 0.92)
+                : Qt.rgba(Colors.bgAlt.r, Colors.bgAlt.g, Colors.bgAlt.b, 0.68)
+            border.width: 1
+            border.color: (themeBox.popup.visible || themeBox.activeFocus)
+                ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.72)
+                : Qt.rgba(Colors.outline.r, Colors.outline.g, Colors.outline.b, 0.32)
+            Behavior on color { enabled: !Motion.reducedMotion; ColorAnimation { duration: Motion.fast } }
+            Behavior on border.color { enabled: !Motion.reducedMotion; ColorAnimation { duration: Motion.fast } }
+        }
+
+        delegate: ItemDelegate {
+            id: comboItem
+            width: themeBox.width
+            height: 36
+            highlighted: themeBox.highlightedIndex === index
+            contentItem: Text {
+                leftPadding: 12
+                rightPadding: 12
+                text: modelData
+                color: (comboItem.highlighted || index === themeBox.currentIndex) ? Colors.fg : Colors.fgDim
+                font.family: Fonts.display
+                font.pixelSize: Fonts.bodySize - 1
+                font.weight: index === themeBox.currentIndex ? Font.DemiBold : Font.Normal
+                verticalAlignment: Text.AlignVCenter
+                elide: Text.ElideRight
+            }
+            background: Rectangle {
+                radius: Shape.detail
+                anchors.fill: parent
+                anchors.leftMargin: 4
+                anchors.rightMargin: 4
+                color: comboItem.highlighted
+                    ? Qt.rgba(Colors.accent.r, Colors.accent.g, Colors.accent.b, 0.18)
+                    : (index === themeBox.currentIndex
+                        ? Qt.rgba(Colors.fg.r, Colors.fg.g, Colors.fg.b, 0.06)
+                        : "transparent")
+            }
+        }
+
+        popup: Popup {
+            y: themeBox.height + 6
+            width: themeBox.width
+            implicitHeight: Math.min(240, contentItem.implicitHeight + 10)
+            padding: 5
+
+            contentItem: ListView {
+                clip: true
+                implicitHeight: contentHeight
+                model: themeBox.popup.visible ? themeBox.delegateModel : null
+                currentIndex: themeBox.highlightedIndex
+                ScrollIndicator.vertical: ScrollIndicator {}
+            }
+
+            background: Rectangle {
+                radius: Shape.field
+                color: Colors.bg
+                border.width: 1
+                border.color: Qt.rgba(Colors.outline.r, Colors.outline.g, Colors.outline.b, 0.36)
+            }
+        }
     }
     Text {
         width: parent.width
@@ -117,11 +205,44 @@ Column {
         }
     }
     Slider {
+        id: sizeSlider
         width: parent.width
         from: 16; to: 64; stepSize: 4
         value: root.cursorSize
         onMoved: root.cursorSize = Math.round(value / 4) * 4
         enabled: !root.busy
+        opacity: enabled ? 1.0 : 0.55
+
+        background: Rectangle {
+            x: sizeSlider.leftPadding
+            y: sizeSlider.topPadding + sizeSlider.availableHeight / 2 - height / 2
+            implicitWidth: 200
+            implicitHeight: 5
+            width: sizeSlider.availableWidth
+            height: implicitHeight
+            radius: 3
+            color: Qt.rgba(Colors.outline.r, Colors.outline.g, Colors.outline.b, 0.32)
+
+            Rectangle {
+                width: sizeSlider.visualPosition * parent.width
+                height: parent.height
+                radius: 3
+                color: Colors.accent
+            }
+        }
+
+        handle: Rectangle {
+            x: sizeSlider.leftPadding + sizeSlider.visualPosition * (sizeSlider.availableWidth - width)
+            y: sizeSlider.topPadding + sizeSlider.availableHeight / 2 - height / 2
+            implicitWidth: 16
+            implicitHeight: 16
+            radius: 8
+            color: sizeSlider.pressed ? Colors.accent : Colors.fg
+            border.width: 2
+            border.color: Colors.accent
+            scale: sizeSlider.pressed ? 1.08 : 1.0
+            Behavior on scale { enabled: !Motion.reducedMotion; NumberAnimation { duration: Motion.fast } }
+        }
     }
     SettingsAction {
         width: parent.width

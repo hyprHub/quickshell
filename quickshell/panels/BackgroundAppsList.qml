@@ -110,7 +110,23 @@ Column {
                             }
                         }
                     }
-                    Controls.ToolTip { visible: opener.containsMouse && !menuArea.containsMouse; delay: 500; text: BackgroundApps.label(wrapper.modelData) }
+                    Controls.ToolTip {
+                        visible: opener.containsMouse && !menuArea.containsMouse
+                        delay: 500
+                        text: BackgroundApps.label(wrapper.modelData)
+                        contentItem: Text {
+                            text: parent.text
+                            color: Colors.fg
+                            font.family: Fonts.display
+                            font.pixelSize: Fonts.captionSize
+                        }
+                        background: Rectangle {
+                            radius: Shape.detail
+                            color: Colors.bg
+                            border.width: 1
+                            border.color: Qt.rgba(Colors.outline.r, Colors.outline.g, Colors.outline.b, 0.35)
+                        }
+                    }
 
                     // App's own native tray menu toggle button (⋮)
                     Rectangle {
@@ -147,7 +163,23 @@ Column {
                                 root.toggleMenu(wrapper.modelData);
                             }
                         }
-                        Controls.ToolTip { visible: menuArea.containsMouse; delay: 300; text: I18n.t("background.menu") }
+                        Controls.ToolTip {
+                            visible: menuArea.containsMouse
+                            delay: 300
+                            text: I18n.t("background.menu")
+                            contentItem: Text {
+                                text: parent.text
+                                color: Colors.fg
+                                font.family: Fonts.display
+                                font.pixelSize: Fonts.captionSize
+                            }
+                            background: Rectangle {
+                                radius: Shape.detail
+                                color: Colors.bg
+                                border.width: 1
+                                border.color: Qt.rgba(Colors.outline.r, Colors.outline.g, Colors.outline.b, 0.35)
+                            }
+                        }
                     }
                 }
 

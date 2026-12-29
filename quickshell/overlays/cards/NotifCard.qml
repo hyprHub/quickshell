@@ -56,6 +56,8 @@ Item {
 
     readonly property string iconSrc:
         IconSource.resolve(card.notifIcon)
+    readonly property string imageSrc:
+        IconSource.resolve(card.notifImage)
 
     function openDefault() {
         const a = card.live ? card.live.actions : null;
@@ -171,7 +173,7 @@ Item {
             width: 42
             height: 42
 
-            readonly property bool face: card.notifImage !== "" && avatar.status === Image.Ready
+            readonly property bool face: card.imageSrc !== "" && avatar.status === Image.Ready
             readonly property bool logo: !mark.face && card.iconSrc !== ""
                                          && (card.notifApp === "HyprHub USB"
                                              ? usbLogo.status === Image.Ready
@@ -226,7 +228,7 @@ Item {
                 Image {
                     id: avatar
                     anchors.fill: parent
-                    source: card.notifImage
+                    source: card.imageSrc
                     fillMode: Image.PreserveAspectCrop
                     sourceSize.width: 84
                     sourceSize.height: 84

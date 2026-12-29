@@ -73,7 +73,7 @@ Rectangle {
 
         readonly property bool usb: row.entry.app === "HyprHub USB"
         readonly property string portraitSrc: (!usb && row.entry.image !== "")
-            ? IconSource.resolve(row.entry.image) : ""
+            ? IconSource.resolveHistoryImage(row.entry.image) : ""
         readonly property string iconSrc: (!usb && row.entry.icon !== "")
             ? IconSource.resolve(row.entry.icon) : ""
         readonly property string usbSrc: usb

@@ -15,7 +15,7 @@ Item {
 
     readonly property string name: cc.call ? cc.call.name : ""
     readonly property string app: cc.call ? cc.call.app : ""
-    readonly property string image: cc.call ? cc.call.image : ""
+    readonly property string image: cc.call ? IconSource.resolve(cc.call.image) : ""
     readonly property string iconSrc: IconSource.resolve(cc.call ? cc.call.icon : "")
 
     readonly property color green: Qt.rgba(0.20, 0.78, 0.35, 1)
@@ -104,7 +104,7 @@ Item {
         }
 
         Rectangle {
-            visible: cc.iconSrc !== ""
+            visible: cc.iconSrc !== "" && callCornerIcon.status === Image.Ready
             width: 20
             height: 20
             radius: 6
@@ -112,6 +112,7 @@ Item {
             y: parent.height - height + 4
             color: "black"
             IconImage {
+                id: callCornerIcon
                 anchors.fill: parent
                 anchors.margins: 1.5
                 source: cc.iconSrc

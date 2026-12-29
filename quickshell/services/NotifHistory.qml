@@ -48,9 +48,12 @@ Singleton {
                     entry.icon = NotifKind.usbIcon(entry.summary);
                     migrated = true;
                 }
-                if (typeof entry.image === "string" && entry.image.startsWith("image://qsimage/")) {
-                    entry.image = "";
-                    migrated = true;
+                if (typeof entry.image === "string" && entry.image !== "") {
+                    const resolvedImg = IconSource.resolveHistoryImage(entry.image);
+                    if (entry.image.startsWith("image://qsimage/") || entry.image.startsWith("image://icon/") || resolvedImg === "") {
+                        entry.image = "";
+                        migrated = true;
+                    }
                 }
                 if (entry.read === undefined) {
                     entry.read = i >= oldUnread;
@@ -92,7 +95,7 @@ Singleton {
             id: String(n.id),
             app: n.appName || I18n.t("notif.system"),
             icon: NotifKind.iconFor(n),
-            image: n.image || "",
+            image: IconSource.resolveHistoryImage(n.image),
             summary: n.summary || "",
             body: String(n.body || "").replace(/<[^>]*>/g, "").trim(),
             critical: n.urgency === NotificationUrgency.Critical,

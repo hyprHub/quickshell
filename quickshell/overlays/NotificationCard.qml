@@ -228,22 +228,22 @@ Rectangle {
             anchors.top: parent.top
             anchors.topMargin: 11
 
+            readonly property bool usb: card.modelData.appName === "HyprHub USB"
+            readonly property string portraitSrc: (!usb && card.modelData.image !== "")
+                ? IconSource.resolve(card.modelData.image) : ""
             readonly property string icon: {
-                if (card.modelData.appName === "HyprHub USB")
+                if (badge.usb)
                     return IconSource.resolve(NotifKind.iconFor(card.modelData));
-                if (card.modelData.image !== "")
-                    return card.modelData.image;
+                if (badge.portraitSrc !== "")
+                    return badge.portraitSrc;
                 if (!card.modelData.appIcon || card.modelData.appIcon === "")
                     return "";
-                const icon = String(card.modelData.appIcon);
-                // notify-send -i /absolute/path.png must not be looked up
-                // as an icon-theme name (a broken checkerboard resulted).
-                return icon.startsWith("/") || icon.startsWith("file:")
-                    || icon.startsWith("image:") ? icon
-                    : Quickshell.iconPath(icon, "");
+                return IconSource.resolve(card.modelData.appIcon);
             }
 
-            readonly property bool portrait: card.modelData.appName !== "HyprHub USB" && card.modelData.image !== ""
+            readonly property bool portrait: !badge.usb && badge.portraitSrc !== "" && ncPortraitImg.status === Image.Ready
+            readonly property bool usbReady: badge.usb && ncUsbImg.status === Image.Ready
+            readonly property bool iconReady: !badge.usb && !badge.portrait && badge.icon !== "" && ncIconImg.status === Image.Ready
 
             Rectangle {
                 anchors.fill: parent
@@ -263,39 +263,43 @@ Rectangle {
                 color: "transparent"
 
                 Image {
+                    id: ncPortraitImg
                     anchors.fill: parent
-                    source: badge.portrait ? badge.icon : ""
+                    source: badge.portraitSrc
                     fillMode: Image.PreserveAspectCrop
                     asynchronous: true
                     sourceSize.width: 72
+                    sourceSize.height: 72
                 }
             }
 
             Image {
+                id: ncUsbImg
                 anchors.centerIn: parent
                 width: 34; height: 34
-                visible: card.modelData.appName === "HyprHub USB"
+                visible: badge.usbReady
                 fillMode: Image.PreserveAspectFit
                 smooth: true
-                source: visible ? IconSource.resolve(NotifKind.usbIcon(card.modelData.summary)) : ""
+                asynchronous: true
+                source: badge.usb ? IconSource.resolve(NotifKind.usbIcon(card.modelData.summary)) : ""
             }
-            Loader {
+
+            IconImage {
+                id: ncIconImg
                 anchors.centerIn: parent
-                active: !badge.portrait && badge.icon !== ""
-                        && card.modelData.appName !== "HyprHub USB"
-                sourceComponent: IconImage {
-                    source: badge.icon
-                    implicitSize: 21
-                }
+                visible: badge.iconReady
+                source: (!badge.usb && !badge.portrait) ? badge.icon : ""
+                implicitSize: 21
+                asynchronous: true
             }
 
             Text {
                 anchors.centerIn: parent
-                visible: !badge.portrait && badge.icon === ""
-                text: card.modelData.appName === "HyprHub USB" ? "USB" : NotifHistory.appLetter(card.modelData.appName)
+                visible: !badge.portrait && !badge.usbReady && !badge.iconReady
+                text: badge.usb ? "USB" : NotifHistory.appLetter(card.modelData.appName)
                 color: card.appTint
                 font.family: Fonts.mono
-                font.pixelSize: card.modelData.appName === "HyprHub USB" ? 11 : 15
+                font.pixelSize: badge.usb ? 11 : 15
                 font.weight: Font.Bold
             }
         }
