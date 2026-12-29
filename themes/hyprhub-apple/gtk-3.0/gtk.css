@@ -148,3 +148,21 @@ statusbar {
     color: #94949c;
     font-size: 11px;
 }
+
+/* Keep selected folder/file icons crisp instead of turning dark in Thunar */
+.thunar .standard-view iconview,
+.thunar .standard-view iconview:selected,
+.thunar .standard-view iconview:selected:focus,
+iconview:selected,
+iconview:selected:focus,
+ExoIconView:selected {
+    background-color: rgba(92, 142, 196, 0.20);
+    color: #e2e2e6;
+    border-radius: 8px;
+    -gtk-icon-effect: none;
+    -gtk-icon-shadow: none;
+}
+
+.thunar .standard-view *:selected {
+    -gtk-icon-effect: none;
+}
