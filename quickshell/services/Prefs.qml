@@ -97,7 +97,41 @@ Singleton {
         if (adapter[key] === value) return true;
         adapter[key] = value;
         view.writeAdapter();
+        if (key === "design" && (value === "native" || value === "apple")) {
+            root.syncAppTheme(value);
+        }
         return true;
+    }
+
+    property string pendingThemeSync: ""
+
+    function syncAppTheme(mode) {
+        if (mode !== "native" && mode !== "apple") return;
+        if (themeSyncProc.running) {
+            root.pendingThemeSync = mode;
+            return;
+        }
+        root.pendingThemeSync = "";
+        themeSyncProc.command = [
+            "python3",
+            Quickshell.shellDir + "/scripts/theme_sync.py",
+            "apply",
+            mode
+        ];
+        themeSyncProc.running = true;
+    }
+
+    Process {
+        id: themeSyncProc
+        onExited: function(code) {
+            if (code !== 0)
+                console.warn("HyprHub: theme_sync.py exited with code", code);
+            if (root.pendingThemeSync !== "") {
+                const next = root.pendingThemeSync;
+                root.pendingThemeSync = "";
+                root.syncAppTheme(next);
+            }
+        }
     }
 
     function toggle(key) {
