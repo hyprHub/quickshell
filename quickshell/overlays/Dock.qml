@@ -144,7 +144,13 @@ Scope {
             property bool menuIsPinned: false
 
             readonly property bool menuOpen: win.menuAppId !== ""
-            readonly property bool revealed: root.pinned || win.hoveredEdge || win.hoveredShelf || win.menuOpen
+            readonly property bool isFullscreen: {
+                const m = Hyprland.focusedMonitor;
+                const ws = m ? m.activeWorkspace : null;
+                return !!(ws && ws.hasFullscreen);
+            }
+            readonly property bool revealed: root.pinned || win.menuOpen || win.hoveredShelf
+                || (win.hoveredEdge && !win.isFullscreen)
             property bool openDelayed: false
             property bool retiring: false
 
@@ -167,7 +173,7 @@ Scope {
 
             Timer {
                 id: showTimer
-                interval: 90
+                interval: 220
                 onTriggered: {
                     if (win.revealed) {
                         win.openDelayed = true;
@@ -206,7 +212,7 @@ Scope {
 
             implicitHeight: (win.open || win.retiring || win.menuOpen)
                 ? (Prefs.barAtTop ? 196 : 228)
-                : 8
+                : 3
             exclusiveZone: 0
             color: "transparent"
 
@@ -217,13 +223,13 @@ Scope {
                     : Math.round((win.width - Math.min(win.width, 420)) / 2)
                 y: (win.open && win.items.length > 0)
                     ? Math.max(0, Math.round(win.menuOpen ? contextMenu.y - 8 : shelf.y - 34))
-                    : Math.max(0, win.height - 8)
+                    : Math.max(0, win.height - 3)
                 width: (win.open && win.items.length > 0)
                     ? Math.round(Math.max(shelf.width + 20, win.menuOpen ? (contextMenu.x + contextMenu.width + 8) - x : 0))
                     : Math.round(Math.min(win.width, 420))
                 height: (win.open && win.items.length > 0)
                     ? Math.round(win.height - y)
-                    : 8
+                    : 3
             }
 
             readonly property var items: {
@@ -303,7 +309,7 @@ Scope {
                 anchors.bottom: parent.bottom
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Math.min(win.width, Math.max(420, shelf.width + 60))
-                height: 8
+                height: 3
 
                 HoverHandler {
                     onHoveredChanged: win.hoveredEdge = hovered

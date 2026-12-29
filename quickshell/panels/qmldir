@@ -26,7 +26,8 @@ LauncherDrip LauncherDrip.qml
 BatteryPanel BatteryPanel.qml
 HubPanel HubPanel.qml
 SettingsAction SettingsAction.qml
-CursorSettings CursorSettings.qml
+CursorSettings
+IconSettings CursorSettings.qml
 SettingsHealth SettingsHealth.qml
 BackgroundAppsList BackgroundAppsList.qml
 BackgroundAppsPopup BackgroundAppsPopup.qml

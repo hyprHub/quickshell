@@ -15,13 +15,13 @@ Scope {
     property bool aboutOpen: false
     property string activeTab: "look"
     readonly property var navItems: [
-        { id: "look",    glyph: "󰏘", uz: "Ko‘rinish",        en: "Appearance" },
-        { id: "shell",   glyph: "󰀻", uz: "Panel va Island",  en: "Shell & Bar" },
-        { id: "devices", glyph: "󰂯", uz: "Qurilma va ovoz",  en: "Devices & Sound" },
-        { id: "eyecare", glyph: "󰈈", uz: "Ko‘z himoyasi",    en: "Eye Care" },
-        { id: "lock",    glyph: "󰌾", uz: "Qulf va ekran",    en: "Lock & Screen" },
+        { id: "look",    glyph: "󰏘", uz: "Ko‘rinish",          en: "Appearance" },
+        { id: "devices", glyph: "󰂯", uz: "Ovoz va qurilmalar", en: "Sound & Devices" },
+        { id: "shell",   glyph: "󰀻", uz: "Panel va Island",    en: "Shell & Bar" },
+        { id: "eyecare", glyph: "󰈈", uz: "Ko‘z himoyasi",      en: "Eye Care" },
+        { id: "lock",    glyph: "󰌾", uz: "Qulf va ekran",      en: "Lock & Screen" },
         { id: "system",  glyph: "󰒓", uz: "Tizim va vositalar", en: "System & Tools" },
-        { id: "health",  glyph: "󰚰", uz: "Zaxira va holat",  en: "Backup & Health" }
+        { id: "health",  glyph: "󰚰", uz: "Zaxira va holat",    en: "Backup & Health" }
     ]
     function setTab(id) {
         if (root.activeTab === id) return;
@@ -268,7 +268,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
                                 Text {
-                                    text: "HyprHub Shell v4.1.10"
+                                    text: "HyprHub Shell v4.1.13"
                                     color: Colors.fg
                                     font.family: Fonts.display
                                     font.pixelSize: Fonts.titleSize
@@ -604,14 +604,6 @@ Scope {
                             label: I18n.t("settings.netManager")
                             onTriggered: root.externalTool("network")
                         }
-                    }
-
-                    SettingsSection {
-                        visible: root.activeTab === "look"
-                        width: parent.width
-                        glyph: "󰍽"
-                        title: I18n.t("settings.cursor")
-                        CursorSettings { width: parent.width }
                     }
 
                     SettingsSection {
@@ -1485,6 +1477,22 @@ Scope {
                                 onToggled: (value) => Prefs.set(modelData.key, value)
                             }
                         }
+                    }
+
+                    SettingsSection {
+                        visible: root.activeTab === "look"
+                        width: parent.width
+                        glyph: "󰀻"
+                        title: Prefs.language === "uz" ? "Ikon mavzusi" : "Icon theme"
+                        IconSettings { width: parent.width }
+                    }
+
+                    SettingsSection {
+                        visible: root.activeTab === "look"
+                        width: parent.width
+                        glyph: "󰍽"
+                        title: I18n.t("settings.cursor")
+                        CursorSettings { width: parent.width }
                     }
 
                     SettingsSection {
