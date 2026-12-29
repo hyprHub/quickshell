@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# HyprHub Shell v4.1.22 installer
+# HyprHub Shell v4.1.24 installer
 # Repository: https://github.com/hyprHub/quickshell.git
 #
 # Usage:
@@ -14,7 +14,7 @@ set -euo pipefail
 #   Every run writes an executable restore.sh inside:
 #     ~/.config/hyprhub-backups/backup-<YYYYMMDD-HHMMSS>/restore.sh
 
-readonly VERSION="4.1.22"
+readonly VERSION="4.1.24"
 readonly REPO_URL="https://github.com/hyprHub/quickshell"
 readonly TOTAL_STEPS=10
 
@@ -101,46 +101,69 @@ banner() {
     local kind="$1"
     printf '\n%s' "$C_ACCENT"
     case "$kind" in
-        downloading)
-            cat <<'ASCII'
-.-. .-. . . . . . .   .-. .-. .-. .-. . . .-.        
-|  )| | | | | |\| |   | | |-| |  ) |  |\| |..        
-`-' `-' `.'.' ' ` `-' `-' ` ' `-' `-' ' ` `-'   . . .
-ASCII
-            ;;
         installing)
             cat <<'ASCII'
-.-. . . .-. .-. .-. .   .   .-. . . .-.            
- |  |\| `-.  |  |-| |   |    |  |\| |..            
-`-' ' ` `-'  '  ` ' `-' `-' `-' ' ` `-'   . . .    
+ _____                      _ _ _                         
+(_____)           _        | | (_)                        
+   _   ____   ___| |_  ____| | |_ ____   ____             
+  | | |  _ \ /___)  _)/ _  | | | |  _ \ / _  |            
+ _| |_| | | |___ | |_( ( | | | | | | | ( ( | |   _ _ _    
+(_____)_| |_(___/ \___)_||_|_|_|_|_| |_|\_|| |  (_|_|_)   
+                                       (_____|            
+ASCII
+            ;;
+        downloading)
+            cat <<'ASCII'
+ ______                       _                 _ _             
+(______ \                    | |               | (_)            
+ _     \ \ ___  _ _ _ ____   | | ___   ____  _ | |_ ____   ____ 
+| |     | / _ \| | | |  _ \  | |/ _ \ / _  |/ || | |  _ \ / _  |
+| |____/ / |_| | | | | | | | | | |_| ( ( | ( (_| | | | | ( ( | |   _ _ _
+|_______/ \___/ \____|_| |_| |_|\___/ \_||_|\____|_|_| |_|\_|| |  (_|_|_)
+                                                         (_____|
 ASCII
             ;;
         backup)
             cat <<'ASCII'
-.-. .-. .-. . . . . .-.                            
-|(  |-| |   |<  | | |-'                            
-`-' ` ' `-' ' ` `-' '                         . . .
+ ______             _                    
+(____  \           | |                   
+ ____)  ) ____  ___| |  _ _   _ ____     
+|  __  ( / _  |/ __) | / ) | | |  _ \    
+| |__)  | ( | ( (__| |< (| |_| | | | |   _ _ _
+|______/ \_||_|\___)_| \_)\____| ||_/   (_|_|_)
+                               |_|       
 ASCII
             ;;
         configuring)
             cat <<'ASCII'
-.-. .-. . . .-. .-. .-. . . .-. .-. . . .-.        
-|   | | |\| |-   |  |.. | | |(   |  |\| |..        
-`-' `-' ' ` '   `-' `-' `-' ' ` `-' ' ` `-'   . . .
+  ______              ___ _                
+ / _____)            / __(_)               
+| /      ___  ____  | |___ _  ____  ____   
+| |     / _ \|  _ \ |  _) | |/ _  |/ _  |  
+| \____| |_| | | | || | | | ( ( | ( ( | |   _ _ _
+ \______)___/|_| |_||_| |_|_|\_|| |\_|| |  (_|_|_)
+                            (_____(_____|
 ASCII
             ;;
         verifying)
             cat <<'ASCII'
-. . .-. .-. .-. .-. . . .-. . . .-.                
-| | |-  |(   |  |-   |   |  |\| |..                
-`.' `-' ' ` `-' '    '  `-' ' ` `-'           . . .
+ _    _              _  ___                 
+| |  | |            (_)/ __)                
+| |  | | ____  ____  _| |___ _   _          
+ \ \/ / / _  )/ __)| |  __) | | |           
+  \  / ( (/ /| |   | | |  | |_| |   _ _ _   
+   \/   \____)_|   |_|_|   \__  |  (_|_|_)  
+                          (____/            
 ASCII
             ;;
         done)
             cat <<'ASCII'
-.-. .-. . . .-.                                    
-|  )| | |\| |-                                     
-`-' `-' ' ` `-'                                    
+ ______                   _ 
+(______ \                | |
+ _     \ \ ___  ____  ___| |
+| |     | / _ \|  _ \/ _ )_|
+| |____/ / |_| | | | ( (/ _ 
+|_______/ \___/|_| |_|\__(_)
 ASCII
             ;;
     esac
@@ -494,6 +517,7 @@ install_deps() {
         libpulse pipewire wireplumber networkmanager bluez bluez-utils
         python libnotify ttf-jetbrains-mono-nerd qt6-5compat qt6-svg
         qt6-wayland qt6ct jq curl rsync
+        kitty thunar btop fastfetch wf-recorder
     )
     if [ "${HW_HAS_BL:-false}" = "true" ]; then
         repo_pkgs+=(brightnessctl)
