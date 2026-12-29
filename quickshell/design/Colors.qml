@@ -50,7 +50,7 @@ Singleton {
         }
     }
 
-    property color bg: root.apple ? "#000000" : srcBg
+    property color bg: root.apple ? "#1c1c1e" : srcBg
     Behavior on bg { enabled: !Motion.reducedMotion; ColorAnimation { duration: root.morph; easing.type: Easing.InOutCubic } }
 
     property color bgAlt: root.apple ? "#2c2c2e" : srcBgAlt

@@ -106,11 +106,20 @@ def usb_icon(title: str, config_home: Path | None = None) -> str:
     return "drive-removable-media" if title == CONNECTED else "media-eject"
 
 
+def sync_tag(name: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")[:48] or "device"
+    return f"hyprhub-usb-{slug}"
+
+
 def announce(title: str, name: str) -> None:
     icon = usb_icon(title)
+    # Replace prior notification for the same USB device instead of stacking
+    # duplicate popups when a phone renegotiates charging/MTP/ADB modes.
+    tag = sync_tag(name)
     # Quickshell handles exactly one notification SFX per event. Buttons
     # and USB hotplug script itself must not play a second sound.
-    subprocess.run(["notify-send", "-a", APP, "-i", icon, "-t", "6000",
+    subprocess.run(["notify-send", "-a", APP, "-i", icon, "-t", "5000",
+                    "-h", f"string:x-canonical-private-synchronous:{tag}",
                     title, name], timeout=5, check=False)
 
 
@@ -129,11 +138,15 @@ def watch(lines, notify=announce, sysroot: Path = Path("/sys")) -> None:
             known[key] = name
         else:
             known.pop(key, None)
-        # A hotplug device can fire rapid identical events; throttle those only.
+        # Throttle rapid flapping (e.g. Android switching USB modes) by both
+        # sysfs path and normalized device name so duplicates do not spam.
         now = time.monotonic()
-        if now - recent.get((key, action), -1e9) < 1.5:
+        norm_name = name.casefold()
+        if (now - recent.get((key, action), -1e9) < 3.0
+                or now - recent.get((norm_name, action), -1e9) < 3.0):
             continue
-        recent[key, action] = now
+        recent[(key, action)] = now
+        recent[(norm_name, action)] = now
         try:
             notify(CONNECTED if action == "add" else DISCONNECTED, name)
         except (OSError, subprocess.SubprocessError) as exc:

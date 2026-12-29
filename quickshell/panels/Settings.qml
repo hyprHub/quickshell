@@ -268,7 +268,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
                                 Text {
-                                    text: "HyprHub Shell v4.1.14"
+                                    text: "HyprHub Shell v4.1.15"
                                     color: Colors.fg
                                     font.family: Fonts.display
                                     font.pixelSize: Fonts.titleSize

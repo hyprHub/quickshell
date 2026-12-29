@@ -241,14 +241,14 @@ Item {
             blur: 22 + 20 * em.g
             spread: 0
             offset.y: 6 * em.g
-            color: Prefs.apple ? Colors.shadow(0.30 * Math.min(1, em.g * 1.5)) : Colors.alpha(Colors.accent, 0.30 * Math.min(1, em.g * 1.5))
+            color: Qt.rgba(0, 0, 0, 0.28 * Math.min(1, em.g * 1.5))
         }
 
         Rectangle {
             anchors.fill: parent
             radius: blob.radius
             antialiasing: true
-            color: Prefs.apple ? Appearance.panelFill : "black"
+            color: Prefs.apple ? Appearance.panelFill : Colors.bg
         }
     }
 

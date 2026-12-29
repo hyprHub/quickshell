@@ -87,10 +87,10 @@ Item {
         y: drip.by + 10
         width: drip.bw
         height: drip.bh
-        radius: 34
-        blur: 70
-        spread: -6
-        color: Colors.alpha(drip.glow, 0.32)
+        radius: 28
+        blur: 32
+        spread: -8
+        color: Qt.rgba(0, 0, 0, 0.34)
         opacity: drip.g
         visible: opacity > 0.01
     }
@@ -139,9 +139,11 @@ Item {
         corner: 28
         stroke: 0
         shadow: false
-        fillColor: "black"
-        fillAlpha: 1
-        strokeAlpha: 0
+        fillColor: Colors.bg
+        fillAlpha: 0.96
+        stroke: 1
+        strokeColor: Colors.outline
+        strokeAlpha: 0.45
         visible: count > 0 && drip.g > 0.005
     }
 
@@ -184,7 +186,7 @@ Item {
             height: 130
             radius: 65
             blur: 70
-            color: Colors.alpha(drip.glow, 0.42 + 0.22 * card.kick)
+            color: Colors.alpha(drip.glow, 0.08 + 0.04 * card.kick)
         }
         RectangularShadow {
             x: card.width * (0.62 + 0.14 * Math.cos(card.t)) - 40
@@ -193,7 +195,7 @@ Item {
             height: 140
             radius: 70
             blur: 80
-            color: Colors.alpha(Qt.lighter(drip.glow, 1.3), 0.20)
+            color: Colors.alpha(Qt.lighter(drip.glow, 1.2), 0.05)
         }
 
         Rectangle {
@@ -286,37 +288,14 @@ Item {
             property real iconIn: 1
             transform: Translate { y: face.lift }
 
-            Item {
+            Rectangle {
                 anchors.fill: parent
                 visible: card.faceKind === "app" && card.face !== null
-                opacity: 0.5 + 0.2 * card.kick
-
-                IconImage {
-                    width: 300
-                    height: 300
-                    implicitSize: 300
-                    x: 60 + Math.sin(card.t) * 24 - width / 2
-                    y: card.height / 2 + Math.cos(card.t * 2) * 10 - height / 2
-                    rotation: card.t * 180 / Math.PI
-                    source: card.face ? drip.iconOf(card.face) : ""
-                    asynchronous: true
-                    layer.enabled: true
-                    layer.effect: MultiEffect {
-                        blurEnabled: true
-                        blur: 1.0
-                        blurMax: 64
-                        saturation: 0.25
-                    }
-                }
-
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        orientation: Gradient.Horizontal
-                        GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.15) }
-                        GradientStop { position: 0.55; color: Qt.rgba(0, 0, 0, 0.6) }
-                        GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0.85) }
-                    }
+                gradient: Gradient {
+                    orientation: Gradient.Horizontal
+                    GradientStop { position: 0.0; color: Colors.alpha(drip.glow, 0.10) }
+                    GradientStop { position: 0.55; color: Colors.alpha(drip.glow, 0.03) }
+                    GradientStop { position: 1.0; color: "transparent" }
                 }
             }
 
@@ -338,8 +317,8 @@ Item {
                         width: 46
                         height: 46
                         radius: 23
-                        blur: 24
-                        color: Colors.alpha(drip.glow, 0.55 + 0.15 * Math.sin(card.t * 3) + 0.3 * card.kick)
+                        blur: 20
+                        color: Colors.alpha(drip.glow, 0.16 + 0.06 * card.kick)
                     }
 
                     IconImage {
@@ -383,9 +362,9 @@ Item {
                         height: 23
                         width: hintRow.implicitWidth + 20
                         radius: 11.5
-                        color: Colors.alpha(drip.glow, 0.18)
+                        color: Colors.alpha(Colors.bgAlt, 0.85)
                         border.width: 1
-                        border.color: Colors.alpha(drip.glow, 0.32)
+                        border.color: Colors.alpha(drip.glow, 0.30)
 
                         Row {
                             id: hintRow
@@ -395,7 +374,7 @@ Item {
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
                                 text: Running.any ? "󰖯" : "󰌑"
-                                color: Qt.lighter(drip.glow, 1.3)
+                                color: Colors.fg
                                 font.family: Fonts.glyph
                                 font.pixelSize: Fonts.bodySize
                             }
@@ -406,7 +385,7 @@ Item {
                                        ? "Running on desk " + Running.workspaces[0]
                                        : "Running on " + Running.workspaces.length + " desks")
                                     : "Open"
-                                color: Qt.lighter(drip.glow, 1.3)
+                                color: Colors.fg
                                 font.family: Fonts.display
                                 font.pixelSize: Fonts.bodySize
                                 font.weight: Font.DemiBold
