@@ -137,7 +137,6 @@ Item {
         host: host
         fuse: 22
         corner: 28
-        stroke: 0
         shadow: false
         fillColor: Colors.bg
         fillAlpha: 0.96
