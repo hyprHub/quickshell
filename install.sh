@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# HyprHub Shell v4.1.26 installer
+# HyprHub Shell v4.1.27 installer
 # Repository: https://github.com/hyprHub/quickshell.git
 #
 # Usage:
@@ -14,7 +14,7 @@ set -euo pipefail
 #   Every run writes an executable restore.sh inside:
 #     ~/.config/hyprhub-backups/backup-<YYYYMMDD-HHMMSS>/restore.sh
 
-readonly VERSION="4.1.26"
+readonly VERSION="4.1.27"
 readonly REPO_URL="https://github.com/hyprHub/quickshell"
 readonly TOTAL_STEPS=10
 

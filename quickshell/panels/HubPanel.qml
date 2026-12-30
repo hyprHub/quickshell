@@ -958,7 +958,7 @@ Scope {
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
-                                iconName: "dock"; glyph: "󰀻"
+                                iconName: "layout-grid"; glyph: "󰀻"
                                 title: "Dock panel"
                                 detail: ""
                                 active: Prefs.dockEnabled
@@ -967,7 +967,7 @@ Scope {
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
-                                iconName: "sliders"; glyph: "󰒓"
+                                iconName: "sliders-horizontal"; glyph: "󰒓"
                                 title: "Minimal rejim"
                                 detail: ""
                                 active: Prefs.minimalMode
@@ -976,7 +976,7 @@ Scope {
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
-                                iconName: "panel"; glyph: "󰍜"
+                                iconName: "panels-top-left"; glyph: "󰍜"
                                 title: Prefs.barAtTop ? "Panel: yuqori" : "Panel: pastki"
                                 detail: ""
                                 active: !Prefs.barAtTop
@@ -985,7 +985,7 @@ Scope {
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
-                                iconName: "motion"; glyph: "󰑮"
+                                iconName: "wind"; glyph: "󰑮"
                                 title: "Sokin harakat"
                                 detail: ""
                                 active: Prefs.reducedMotion
@@ -1024,7 +1024,7 @@ Scope {
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 50
-                                iconName: "panel"; glyph: "󰀻"
+                                iconName: "panels-top-left"; glyph: "󰀻"
                                 title: "Panel va Island"
                                 detail: ""
                                 onActivated: root.open("settings", "shell")
@@ -1052,7 +1052,7 @@ Scope {
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 50
-                                iconName: "shield"; glyph: "󰚰"
+                                iconName: "shield-check"; glyph: "󰚰"
                                 title: "Zaxira va holat"
                                 detail: ""
                                 onActivated: root.open("settings", "health")
