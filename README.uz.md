@@ -7,7 +7,7 @@
 **Arch Linux + Hyprland uchun modulli, qurilmaga moslashadigan Quickshell ish stoli muhiti**
 
 [![CI](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml/badge.svg)](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.1.25-7e9ec9)
+![Version](https://img.shields.io/badge/version-4.1.26-7e9ec9)
 ![License](https://img.shields.io/badge/license-GPL--3.0-88b392)
 ![Platform](https://img.shields.io/badge/Arch_Linux-Hyprland-1793d1?logo=archlinux&logoColor=white)
 
@@ -17,7 +17,11 @@
 
 ---
 
-## v4.1.25 yangiliklari
+## v4.1.26 yangiliklari
+
+- **Tizim markazi va Tezkor boshqaruv ajratildi (`HubPanel.qml`):** Chapdagi **Tizim markazi** dan Wi-Fi, Bluetooth, Audio chiqish, Mikrofon, Ekran yozuvi, Ovoz va Yorqinlik slayderlari, Qidiruv hamda Batareya olib tashlandi (barchasi o‘ngdagi **Tezkor boshqaruv** da qoldi). Endi Tizim markazida CPU/GPU/RAM, Monitor menejeri va Quvvat profili bilan birga tezkor tema almashtirish (`Dusk Slate` / `Matte Graphite`), jonli sozlamalar tugmalari (Tungi o‘qish, Dock, Minimal rejim, Panel joyi, Sokin harakat, UI ovozlari) va barcha Sozlamalar bo‘limlariga bir bosishda o‘tish mavjud.
+
+## Avvalgi: v4.1.25
 
 - **`install.sh` muhim tuzatish:** `install_deps` (2/10 bosqich) avval faqat dry-run rejimida ishlab qolayotgan edi — endi haqiqiy o‘rnatishda ham to‘liq ishlaydi.
 - **Oldindan `sudo -v` va xato qatorlari:** Fon rejimida paket o‘rnatishdan oldin `sudo` ruxsati tekshiriladi; xato yuz bersa `install.log` ning oxirgi 20 ta yangi qatori darhol ko‘rsatiladi.

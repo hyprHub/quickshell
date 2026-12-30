@@ -7,7 +7,7 @@
 **A modular, hardware-aware Quickshell desktop for Arch Linux + Hyprland**
 
 [![CI](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml/badge.svg)](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.1.25-7e9ec9)
+![Version](https://img.shields.io/badge/version-4.1.26-7e9ec9)
 ![License](https://img.shields.io/badge/license-GPL--3.0-88b392)
 ![Platform](https://img.shields.io/badge/Arch_Linux-Hyprland-1793d1?logo=archlinux&logoColor=white)
 
@@ -17,7 +17,11 @@
 
 ---
 
-## What's new in v4.1.25
+## What's new in v4.1.26
+
+- **Distinct System Center vs. Quick Control (`HubPanel.qml`):** Removed Wi-Fi, Bluetooth, Audio output, Microphone, Screen recording, Volume/Brightness sliders, Search, and Battery from the left **System Center** panel so they stay exclusive to **Quick Control**. System Center now provides instant theme switching (`Dusk Slate` / `Matte Graphite`), quick Settings toggles (Night reading, Dock, Minimal mode, Bar position, Reduced motion, UI sounds), and one-tap jumps to every Settings tab alongside CPU/GPU/RAM, Monitor manager, and Power profile.
+
+## Previous: v4.1.25
 
 - **`install.sh` reliability fix:** Fixed step 2 (`install_deps`) so it runs during real installations instead of only dry-run mode.
 - **Foreground `sudo -v` and error diagnostics:** Prompts for `sudo` before running backgrounded package installs and prints the last 20 new lines of `install.log` automatically if a command fails.

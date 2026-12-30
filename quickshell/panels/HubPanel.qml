@@ -366,6 +366,7 @@ Scope {
                     }
 
                     Grid {
+                        visible: root.side === "right"
                         width: parent.width
                         columns: 2
                         spacing: 9
@@ -409,6 +410,7 @@ Scope {
                     }
 
                     ActionTile {
+                        visible: root.side === "right"
                         width: parent.width
                         iconName: "record"
                         title: Recorder.active ? I18n.t("next.recordStop") : I18n.t("next.recordStart")
@@ -422,7 +424,7 @@ Scope {
                     }
                     Text {
                         width: parent.width
-                        visible: Recorder.error !== ""
+                        visible: root.side === "right" && Recorder.error !== ""
                         text: Recorder.error; wrapMode: Text.WordWrap
                         color: Colors.bad; font.family: Fonts.display; font.pixelSize: Fonts.captionSize
                     }
@@ -501,6 +503,7 @@ Scope {
                     }
 
                     Column {
+                        visible: root.side === "right"
                         width: parent.width
                         spacing: 10
                         Text {
@@ -543,6 +546,7 @@ Scope {
                     }
 
                     Column {
+                        visible: root.side === "right"
                         width: parent.width
                         spacing: 10
                         Text {
@@ -883,6 +887,179 @@ Scope {
                         }
                     }
 
+                    Column {
+                        visible: root.side === "left"
+                        width: parent.width
+                        spacing: 10
+
+                        Text {
+                            text: "DIZAYN VA TEMA"
+                            color: Colors.fgDim; opacity: 0.72
+                            font.family: Prefs.apple ? Fonts.display : Fonts.mono
+                            font.pixelSize: Fonts.captionSize
+                            font.letterSpacing: 1
+                        }
+
+                        Row {
+                            width: parent.width
+                            height: 36
+                            spacing: 8
+                            Repeater {
+                                model: [
+                                    { key: "native", label: "Dusk Slate" },
+                                    { key: "apple",  label: "Matte Graphite" }
+                                ]
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    readonly property bool isCur: Prefs.design === modelData.key
+                                    width: (parent.width - 8) / 2
+                                    height: 36
+                                    radius: 11
+                                    color: Colors.alpha(isCur ? Colors.accent : Colors.surface2, isCur ? 0.24 : 0.56)
+                                    border.width: 1
+                                    border.color: Colors.alpha(isCur ? Colors.accent : Colors.outline, isCur ? 0.55 : 0.22)
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData.label
+                                        color: Colors.fg
+                                        font.family: Fonts.display
+                                        font.pixelSize: Fonts.captionSize
+                                        font.weight: isCur ? Font.DemiBold : Font.Normal
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: { Sfx.tap(); Prefs.set("design", modelData.key); }
+                                    }
+                                }
+                            }
+                        }
+
+                        Text {
+                            text: "TEZKOR SOZLAMALAR"
+                            color: Colors.fgDim; opacity: 0.72
+                            font.family: Prefs.apple ? Fonts.display : Fonts.mono
+                            font.pixelSize: Fonts.captionSize
+                            font.letterSpacing: 1
+                        }
+
+                        Grid {
+                            width: parent.width
+                            columns: 2
+                            spacing: 8
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 52
+                                iconName: "moon"; glyph: "󰖔"
+                                title: "Tungi o‘qish"
+                                detail: ""
+                                active: NightRead.active
+                                tint: Colors.accentAlt
+                                onActivated: NightRead.toggle()
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 52
+                                iconName: "dock"; glyph: "󰀻"
+                                title: "Dock panel"
+                                detail: ""
+                                active: Prefs.dockEnabled
+                                tint: Colors.accent
+                                onActivated: Prefs.toggle("dockEnabled")
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 52
+                                iconName: "sliders"; glyph: "󰒓"
+                                title: "Minimal rejim"
+                                detail: ""
+                                active: Prefs.minimalMode
+                                tint: Colors.accent
+                                onActivated: Prefs.toggle("minimalMode")
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 52
+                                iconName: "panel"; glyph: "󰍜"
+                                title: Prefs.barAtTop ? "Panel: yuqori" : "Panel: pastki"
+                                detail: ""
+                                active: !Prefs.barAtTop
+                                tint: Colors.accent
+                                onActivated: Prefs.set("barPosition", Prefs.barAtTop ? "bottom" : "top")
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 52
+                                iconName: "motion"; glyph: "󰑮"
+                                title: "Sokin harakat"
+                                detail: ""
+                                active: Prefs.reducedMotion
+                                tint: Colors.good
+                                onActivated: Prefs.toggle("reducedMotion")
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 52
+                                iconName: "volume"; glyph: "󰕾"
+                                title: "UI ovozlari"
+                                detail: ""
+                                active: Prefs.uiSounds
+                                tint: Colors.good
+                                onActivated: Prefs.toggle("uiSounds")
+                            }
+                        }
+
+                        Text {
+                            text: "SOZLAMALAR BO‘LIMLARI"
+                            color: Colors.fgDim; opacity: 0.72
+                            font.family: Prefs.apple ? Fonts.display : Fonts.mono
+                            font.pixelSize: Fonts.captionSize
+                            font.letterSpacing: 1
+                        }
+
+                        Grid {
+                            width: parent.width
+                            columns: 2
+                            spacing: 8
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 50
+                                iconName: "palette"; glyph: "󰏘"
+                                title: "Ko‘rinish"
+                                detail: ""
+                                onActivated: root.open("settings", "look")
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 50
+                                iconName: "panel"; glyph: "󰀻"
+                                title: "Panel va Island"
+                                detail: ""
+                                onActivated: root.open("settings", "shell")
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 50
+                                iconName: "eye"; glyph: "󰈈"
+                                title: "Ko‘z himoyasi"
+                                detail: ""
+                                onActivated: root.open("settings", "eyecare")
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 50
+                                iconName: "lock"; glyph: "󰌾"
+                                title: "Qulf va ekran"
+                                detail: ""
+                                onActivated: root.open("settings", "lock")
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 50
+                                iconName: "settings"; glyph: "󰒓"
+                                title: "Tizim va vosita"
+                                detail: ""
+                                onActivated: root.open("settings", "system")
+                            }
+                            ActionTile {
+                                width: (parent.width - 8) / 2; height: 50
+                                iconName: "shield"; glyph: "󰚰"
+                                title: "Zaxira va holat"
+                                detail: ""
+                                onActivated: root.open("settings", "health")
+                            }
+                        }
+                    }
+
                     Row {
                         width: parent.width
                         height: 54
@@ -910,6 +1087,7 @@ Scope {
                     }
 
                     Grid {
+                        visible: root.side === "right"
                         width: parent.width
                         columns: 3
                         spacing: 8
