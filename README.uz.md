@@ -7,15 +7,22 @@
 **Arch Linux + Hyprland uchun modulli, qurilmaga moslashadigan Quickshell ish stoli muhiti**
 
 [![CI](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml/badge.svg)](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.1.24-7e9ec9)
+![Version](https://img.shields.io/badge/version-4.1.25-7e9ec9)
 ![License](https://img.shields.io/badge/license-GPL--3.0-88b392)
 ![Platform](https://img.shields.io/badge/Arch_Linux-Hyprland-1793d1?logo=archlinux&logoColor=white)
 
-[Ko‘rinish](#korinish) • [Imkoniyatlar](#imkoniyatlar) • [O‘rnatish](#ornatish) • [Tugmalar](#tugmalar) • [Qaytarish](#zaxira-va-qaytarish) • [Hissa qo‘shish](CONTRIBUTING.md)
+[Ko‘rinish](#korinish) | [Imkoniyatlar](#imkoniyatlar) | [O‘rnatish](#ornatish) | [Tugmalar](#tugmalar) | [Qaytarish](#zaxira-va-qaytarish) | [Hissa qo‘shish](CONTRIBUTING.md)
 
 </div>
 
 ---
+
+## v4.1.25 yangiliklari
+
+- **`install.sh` muhim tuzatish:** `install_deps` (2/10 bosqich) avval faqat dry-run rejimida ishlab qolayotgan edi — endi haqiqiy o‘rnatishda ham to‘liq ishlaydi.
+- **Oldindan `sudo -v` va xato qatorlari:** Fon rejimida paket o‘rnatishdan oldin `sudo` ruxsati tekshiriladi; xato yuz bersa `install.log` ning oxirgi 20 ta yangi qatori darhol ko‘rsatiladi.
+- **`hyprhub-doctor --fix`:** Konfliktli notification daemonlar (`mako`, `dunst`, `swaync`), Qt/Quickshell versiya farqi, kutilmagan symlinklar va `CHECKSUMS.sha256` butunligini tekshiradi. `--fix` faqat konfliktli daemonlarni xavfsiz to‘xtatadi.
+- **Keshlangan GitHub Releases tekshiruvi:** `scripts/update_check.py` endi HTTPS orqali `github.com/hyprHub/quickshell` yangi relizlarini 6 soatlik kesh, symlink himoyasi va `--force` bayrog‘i bilan tekshiradi.
 
 ## Ko‘rinish
 
@@ -163,6 +170,7 @@ hyprhub-shell restart
 | `hyprhub-shell: command not found` | `~/.local/bin` ni `PATH` ga qo‘shing |
 | Shell ochilmayapti | `qs -p ~/.config/quickshell` bilan xatoni ko‘ring |
 | O‘rnatishda xato | `~/.local/state/hyprhub-shell/install.log` ni tekshiring |
+| Tizim yoki bildirishnoma konflikti | `hyprhub-doctor` (xavfsiz to‘xtatish uchun `hyprhub-doctor --fix`) |
 
 ## Ishlab chiqish
 

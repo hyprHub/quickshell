@@ -7,15 +7,22 @@
 **A modular, hardware-aware Quickshell desktop for Arch Linux + Hyprland**
 
 [![CI](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml/badge.svg)](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.1.24-7e9ec9)
+![Version](https://img.shields.io/badge/version-4.1.25-7e9ec9)
 ![License](https://img.shields.io/badge/license-GPL--3.0-88b392)
 ![Platform](https://img.shields.io/badge/Arch_Linux-Hyprland-1793d1?logo=archlinux&logoColor=white)
 
-[Screenshots](#screenshots) • [Features](#features) • [Installation](#installation) • [Keybindings](#keybindings) • [Rollback](#backup-and-rollback) • [Contributing](CONTRIBUTING.md)
+[Screenshots](#screenshots) | [Features](#features) | [Installation](#installation) | [Keybindings](#keybindings) | [Rollback](#backup-and-rollback) | [Contributing](CONTRIBUTING.md)
 
 </div>
 
 ---
+
+## What's new in v4.1.25
+
+- **`install.sh` reliability fix:** Fixed step 2 (`install_deps`) so it runs during real installations instead of only dry-run mode.
+- **Foreground `sudo -v` and error diagnostics:** Prompts for `sudo` before running backgrounded package installs and prints the last 20 new lines of `install.log` automatically if a command fails.
+- **`hyprhub-doctor --fix`:** Detects conflicting notification daemons (`mako`, `dunst`, `swaync`), Qt/Quickshell version mismatches, unexpected symlinks, and `CHECKSUMS.sha256` integrity. `--fix` safely stops conflicting daemons only.
+- **Cached GitHub Releases updater:** `scripts/update_check.py` checks `github.com/hyprHub/quickshell` releases via HTTPS with a 6-hour local cache, symlink guard, and `--force` flag.
 
 ## Screenshots
 
@@ -163,6 +170,7 @@ hyprhub-shell restart
 | `hyprhub-shell: command not found` | Add `~/.local/bin` to your `PATH` |
 | Shell does not start | Run `qs -p ~/.config/quickshell` to see the error |
 | Installation error | Check `~/.local/state/hyprhub-shell/install.log` |
+| System or notification conflicts | Run `hyprhub-doctor` (or `hyprhub-doctor --fix` to stop conflicting daemons) |
 
 ## Development
 

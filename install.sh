@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# HyprHub Shell v4.1.24 installer
+# HyprHub Shell v4.1.25 installer
 # Repository: https://github.com/hyprHub/quickshell.git
 #
 # Usage:
@@ -14,7 +14,7 @@ set -euo pipefail
 #   Every run writes an executable restore.sh inside:
 #     ~/.config/hyprhub-backups/backup-<YYYYMMDD-HHMMSS>/restore.sh
 
-readonly VERSION="4.1.24"
+readonly VERSION="4.1.25"
 readonly REPO_URL="https://github.com/hyprHub/quickshell"
 readonly TOTAL_STEPS=10
 
@@ -241,12 +241,26 @@ warn() { printf '  %swarn%s  %s%s%s\n' "$C_WARN" "$C_RESET" "$C_WARN" "$*" "$C_R
 die()  { printf '\n  %serr%s   %s%s%s\n\n' "$C_BAD" "$C_RESET" "$C_BAD" "$*" "$C_RESET" >&2; exit 1; }
 
 INSTALL_LOG="${XDG_STATE_HOME:-${HOME}/.local/state}/hyprhub-shell/install.log"
+show_log_tail() {
+    local start_line="${1:-0}"
+    if [ -r "$INSTALL_LOG" ]; then
+        printf '\n  %sOxirgi xato qatorlari (%s):%s\n' "$C_WARN" "$INSTALL_LOG" "$C_RESET" >&2
+        tail -n "+$((start_line + 1))" "$INSTALL_LOG" 2>/dev/null | tail -n 20 | sed 's/^/    /' >&2 || true
+        printf '\n' >&2
+    fi
+}
+
 run_quiet() {
     mkdir -p "$(dirname "$INSTALL_LOG")" 2>/dev/null || true
+    local start_line=0
+    if [ -f "$INSTALL_LOG" ]; then
+        start_line="$(wc -l < "$INSTALL_LOG" 2>/dev/null || echo 0)"
+    fi
     if [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ]; then
         if "$@" >>"$INSTALL_LOG" 2>&1; then
             return 0
         fi
+        show_log_tail "$start_line"
         return 1
     fi
     local frames=('|' '/' '-' '\')
@@ -261,6 +275,9 @@ run_quiet() {
     local rc=0
     wait "$pid" || rc=$?
     printf '\r\033[K'
+    if [ "$rc" -ne 0 ]; then
+        show_log_tail "$start_line"
+    fi
     return "$rc"
 }
 
@@ -491,12 +508,24 @@ if [ "$BACKUP_ONLY" = true ]; then
     exit 0
 fi
 
-if [ "$DRY_RUN" = true ]; then
-    # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
 # 2. Autonomous dependency installation (--noconfirm)
 # ---------------------------------------------------------------------------
-banner downloading
-step 2 "Kerakli paketlar tekshirilmoqda va o'rnatilmoqda (--noconfirm)"
+ensure_sudo() {
+    if [ "${EUID:-$(id -u)}" -eq 0 ]; then
+        return 0
+    fi
+    if ! command -v sudo >/dev/null 2>&1; then
+        warn "sudo topilmadi. Paketlarni root sifatida o'rnating."
+        return 1
+    fi
+    info "Paket o'rnatish uchun sudo ruxsati tekshirilmoqda..."
+    if ! sudo -v; then
+        warn "sudo ruxsati olinmadi. Paket o'rnatish o'tkazib yuborildi."
+        return 1
+    fi
+    return 0
+}
 
 install_deps() {
     if [ "$SKIP_DEPS" = true ]; then
@@ -531,10 +560,12 @@ install_deps() {
         fi
     done
 
+    local sudo_ready=false
     if [ "${#missing_repo[@]}" -gt 0 ]; then
         if [ "$DRY_RUN" = true ]; then
             info "[dry-run] sudo pacman -S --needed --noconfirm ${missing_repo[*]}"
-        else
+        elif ensure_sudo; then
+            sudo_ready=true
             info "O'rnatilmoqda (${#missing_repo[@]} ta paket): ${missing_repo[*]}"
             if run_quiet sudo pacman -S --needed --noconfirm "${missing_repo[@]}"; then
                 ok "rasmiy Arch paketlari o'rnatildi"
@@ -565,7 +596,7 @@ install_deps() {
         if [ -n "$aur_helper" ]; then
             if [ "$DRY_RUN" = true ]; then
                 info "[dry-run] $aur_helper -S --needed --noconfirm ${missing_aur[*]}"
-            else
+            elif [ "$sudo_ready" = true ] || ensure_sudo; then
                 info "AUR orqali o'rnatilmoqda: ${missing_aur[*]}"
                 if run_quiet "$aur_helper" -S --needed --noconfirm "${missing_aur[@]}"; then
                     ok "AUR paketlari o'rnatildi"
@@ -581,13 +612,16 @@ install_deps() {
     fi
 }
 
+banner downloading
+step 2 "Kerakli paketlar tekshirilmoqda va o'rnatilmoqda (--noconfirm)"
 install_deps
 
-banner backup
-step 3 "Quickshell va ~/.local/bin skriptlari (dry-run)"
+if [ "$DRY_RUN" = true ]; then
+    banner backup
+    step 3 "Quickshell va ~/.local/bin skriptlari (dry-run)"
     info "O'rnatiladi -> ${QS_DST}"
     banner installing
-step 4 "Qurilma va GPU profili (dry-run)"
+    step 4 "Qurilma va GPU profili (dry-run)"
     info "scripts/hw_profile.py ishga tushiriladi"
     step 5 "HyprHub shriftlari (dry-run)"
     info "O'rnatiladi -> ${FONTS_DST}"
@@ -595,12 +629,12 @@ step 4 "Qurilma va GPU profili (dry-run)"
     info "Temalar -> ${THEMES_DST}"
     info "Ikonlar -> ${ICONS_DST}/HyprHub-{Native,Apple}"
     banner configuring
-step 7 "Hyprland, hypridle va hyprlock configlari (dry-run)"
+    step 7 "Hyprland, hypridle va hyprlock configlari (dry-run)"
     info "O'rnatiladi -> $(dirname "$HYPR_DST")"
     step 8 "Rofi temalari va clipboard-menu (dry-run)"
     info "O'rnatiladi -> ${ROFI_THEMES_DST}"
     banner verifying
-step 9 "Checksum tekshiruvi (dry-run)"
+    step 9 "Checksum tekshiruvi (dry-run)"
     step 10 "Hyprland reload va yakunlash (dry-run)"
     printf '\n'
     term_rule

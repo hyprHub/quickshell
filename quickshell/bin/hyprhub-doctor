@@ -1,30 +1,115 @@
 #!/usr/bin/env bash
-# HyprHub diagnostics, 2026-10-12. GPL-3.0. Read-only.
+# HyprHub diagnostics, v4.1.25. GPL-3.0. Read-only unless --fix is passed.
 set -uo pipefail
-bad=0
-for cmd in hyprctl quickshell matugen kitty hyprpaper nmcli bluetoothctl wpctl brightnessctl jq python3; do
-    if command -v "$cmd" >/dev/null; then printf 'OK  %s\n' "$cmd"
-    else printf 'MISSING  %s\n' "$cmd"; bad=1; fi
+
+FIX_MODE=false
+for arg in "$@"; do
+    case "$arg" in
+        --fix) FIX_MODE=true ;;
+        -h|--help)
+            printf 'Foydalanish: hyprhub-doctor [--fix]\n'
+            printf '  (flagsiz)  barcha tekshiruvlar faqat o'\''qish rejimida\n'
+            printf '  --fix      xavfsiz tuzatish: konfliktli notification daemonlarni to'\''xtatadi\n'
+            exit 0
+            ;;
+    esac
 done
+
+bad=0
+warns=0
+
+for cmd in hyprctl quickshell matugen kitty hyprpaper nmcli bluetoothctl wpctl brightnessctl jq python3; do
+    if command -v "$cmd" >/dev/null 2>&1; then
+        printf 'OK       cmd:%s\n' "$cmd"
+    else
+        printf 'MISSING  cmd:%s\n' "$cmd"
+        bad=1
+    fi
+done
+
 for file in "$HOME/.config/hypr/config/colors.conf" "$HOME/.config/hypr/config/mode.conf" \
     "$HOME/.config/quickshell/hyprhub/shell.qml" "$HOME/.config/quickshell/hyprhub/lang/uz.json"; do
-    if [[ -r "$file" ]]; then printf 'OK  %s\n' "$file"
-    else printf 'MISSING  %s\n' "$file"; bad=1; fi
+    if [[ -L "$file" ]]; then
+        printf 'WARN     symlink:%s (kutilmagan symlink)\n' "$file"
+        warns=$((warns + 1))
+    elif [[ -r "$file" ]]; then
+        printf 'OK       file:%s\n' "$file"
+    else
+        printf 'MISSING  file:%s\n' "$file"
+        bad=1
+    fi
 done
-if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null; then
+
+# Checksum integrity check when CHECKSUMS.sha256 is present
+for cdir in "$HOME/.config/quickshell" "$HOME/.config/quickshell/hyprhub"; do
+    if [[ -f "$cdir/CHECKSUMS.sha256" ]] && command -v sha256sum >/dev/null 2>&1; then
+        if (cd "$cdir" && sha256sum -c --quiet CHECKSUMS.sha256 >/dev/null 2>&1); then
+            printf 'OK       checksum:%s/CHECKSUMS.sha256\n' "$cdir"
+        else
+            printf 'FAIL     checksum:%s/CHECKSUMS.sha256 (o'\''zgargan yoki shikastlangan fayllar)\n' "$cdir"
+            bad=1
+        fi
+        break
+    fi
+done
+
+# Notification daemon D-Bus conflict check
+conflicts=()
+if command -v pgrep >/dev/null 2>&1; then
+    for daemon in mako dunst swaync; do
+        if pgrep -x "$daemon" >/dev/null 2>&1; then
+            conflicts+=("$daemon")
+        fi
+    done
+fi
+
+if [[ "${#conflicts[@]}" -gt 0 ]]; then
+    printf 'WARN     notify_conflict: %s ishlayapti (Quickshell bildirishnomalarini to'\''sib qo'\''yishi mumkin)\n' "${conflicts[*]}"
+    warns=$((warns + 1))
+    if [[ "$FIX_MODE" = true ]]; then
+        for daemon in "${conflicts[@]}"; do
+            if pkill -x "$daemon" 2>/dev/null; then
+                printf 'FIXED    to'\''xtatildi: %s\n' "$daemon"
+            else
+                printf 'WARN     to'\''xtatib bo'\''lmadi: %s\n' "$daemon"
+            fi
+        done
+    else
+        printf 'HINT     xavfsiz tuzatish uchun: hyprhub-doctor --fix\n'
+    fi
+else
+    printf 'OK       notify_conflict: yo'\''q\n'
+fi
+
+# Qt / Quickshell ABI mismatch check
+if command -v quickshell >/dev/null 2>&1; then
+    qs_out="$(quickshell --version 2>&1 || true)"
+    printf '%s\n' "$qs_out" | head -n 1
+    if printf '%s' "$qs_out" | grep -qiE 'built against Qt .*updated to Qt|mismatch'; then
+        printf 'WARN     qt_mismatch: quickshell tizim Qt versiyasidan farq qiladi, qayta yig'\''ish tavsiya etiladi\n'
+        warns=$((warns + 1))
+    fi
+fi
+
+if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && command -v hyprctl >/dev/null 2>&1; then
     echo 'Hyprland config errors:'
     errors=$(hyprctl configerrors 2>&1) || bad=1
     printf '%s\n' "$errors"
     [[ -z "$errors" || "$errors" == 'ok' ]] || bad=1
     hyprctl monitors
-else echo 'Hyprland sessiyasi hozir faol emas.'; fi
-if command -v systemctl >/dev/null; then
+else
+    echo 'Hyprland sessiyasi hozir faol emas.'
+fi
+
+if command -v systemctl >/dev/null 2>&1; then
     systemctl --user is-active pipewire.service wireplumber.service || bad=1
     systemctl is-active NetworkManager.service bluetooth.service || bad=1
 fi
-if command -v quickshell >/dev/null; then quickshell --version || true; fi
+
 if [[ -r "$HOME/.config/hyprhub-shell/source" ]]; then
     IFS= read -r src < "$HOME/.config/hyprhub-shell/source"
     [[ ! -f "$src/tools/validate.py" ]] || python3 "$src/tools/validate.py" || bad=1
 fi
+
+printf 'SUMMARY  errors=%d warnings=%d\n' "$bad" "$warns"
 exit "$bad"
