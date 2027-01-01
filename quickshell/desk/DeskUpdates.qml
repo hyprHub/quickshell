@@ -395,7 +395,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - 110
                     elide: Text.ElideRight
-                    text: Updates.all.length > 0 ? Updates.all[0].name : ""
+                    text: I18n.t("desk.updates")
                     color: Colors.fgDim
                     opacity: 0.65
                     font.family: face.mono

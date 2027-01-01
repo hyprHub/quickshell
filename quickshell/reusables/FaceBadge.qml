@@ -77,7 +77,7 @@ Rectangle {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: badge.entry ? badge.entry.face : ""
+            text: badge.entry ? I18n.t("face." + badge.entry.face) : ""
             color: hover.hovered ? Colors.fg : Colors.fgDim
             opacity: hover.hovered ? 1 : 0.8
             font.family: badge.mono

@@ -711,7 +711,7 @@ Item {
             Tip {
                 text: clockMod.wantFeedback
                     ? Feedback.label
-                    : Qt.formatDateTime(clockMinutes.date, "dddd, d MMMM yyyy")
+                    : I18n.formatDate(clockMinutes.date, "fullYear")
                       + I18n.t("bar.clickCal")
             }
 
@@ -1526,7 +1526,7 @@ Item {
             visible: shown
             anchors.verticalCenter: parent ? parent.verticalCenter : undefined
 
-            Tip { text: Weather.text + " — " + Weather.city }
+            Tip { text: Weather.label + " — " + Weather.city }
 
             Glyph {
                 visible: BarConfig.opt(item, "icon")

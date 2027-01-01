@@ -893,7 +893,7 @@ Scope {
                         spacing: 10
 
                         Text {
-                            text: "DIZAYN VA TEMA"
+                            text: I18n.t("hub.designHeading")
                             color: Colors.fgDim; opacity: 0.72
                             font.family: Prefs.apple ? Fonts.display : Fonts.mono
                             font.pixelSize: Fonts.captionSize
@@ -936,7 +936,7 @@ Scope {
                         }
 
                         Text {
-                            text: "TEZKOR SOZLAMALAR"
+                            text: I18n.t("hub.quickSettingsHeading")
                             color: Colors.fgDim; opacity: 0.72
                             font.family: Prefs.apple ? Fonts.display : Fonts.mono
                             font.pixelSize: Fonts.captionSize
@@ -950,7 +950,7 @@ Scope {
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
                                 iconName: "moon"; glyph: "󰖔"
-                                title: "Tungi o‘qish"
+                                title: I18n.t("hub.nightRead")
                                 detail: ""
                                 active: NightRead.active
                                 tint: Colors.accentAlt
@@ -959,7 +959,7 @@ Scope {
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
                                 iconName: "layout-grid"; glyph: "󰀻"
-                                title: "Dock panel"
+                                title: I18n.t("hub.dockPanel")
                                 detail: ""
                                 active: Prefs.dockEnabled
                                 tint: Colors.accent
@@ -968,7 +968,7 @@ Scope {
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
                                 iconName: "sliders-horizontal"; glyph: "󰒓"
-                                title: "Minimal rejim"
+                                title: I18n.t("hub.minimalMode")
                                 detail: ""
                                 active: Prefs.minimalMode
                                 tint: Colors.accent
@@ -977,7 +977,7 @@ Scope {
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
                                 iconName: "panels-top-left"; glyph: "󰍜"
-                                title: Prefs.barAtTop ? "Panel: yuqori" : "Panel: pastki"
+                                title: Prefs.barAtTop ? I18n.t("hub.barTop") : I18n.t("hub.barBottom")
                                 detail: ""
                                 active: !Prefs.barAtTop
                                 tint: Colors.accent
@@ -986,7 +986,7 @@ Scope {
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
                                 iconName: "wind"; glyph: "󰑮"
-                                title: "Sokin harakat"
+                                title: I18n.t("hub.reducedMotion")
                                 detail: ""
                                 active: Prefs.reducedMotion
                                 tint: Colors.good
@@ -995,7 +995,7 @@ Scope {
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 52
                                 iconName: "volume"; glyph: "󰕾"
-                                title: "UI ovozlari"
+                                title: I18n.t("hub.uiSounds")
                                 detail: ""
                                 active: Prefs.uiSounds
                                 tint: Colors.good
@@ -1004,7 +1004,7 @@ Scope {
                         }
 
                         Text {
-                            text: "SOZLAMALAR BO‘LIMLARI"
+                            text: I18n.t("hub.settingsSectionsHeading")
                             color: Colors.fgDim; opacity: 0.72
                             font.family: Prefs.apple ? Fonts.display : Fonts.mono
                             font.pixelSize: Fonts.captionSize
@@ -1018,42 +1018,42 @@ Scope {
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 50
                                 iconName: "palette"; glyph: "󰏘"
-                                title: "Ko‘rinish"
+                                title: I18n.t("hub.secLook")
                                 detail: ""
                                 onActivated: root.open("settings", "look")
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 50
                                 iconName: "panels-top-left"; glyph: "󰀻"
-                                title: "Panel va Island"
+                                title: I18n.t("hub.secShell")
                                 detail: ""
                                 onActivated: root.open("settings", "shell")
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 50
                                 iconName: "eye"; glyph: "󰈈"
-                                title: "Ko‘z himoyasi"
+                                title: I18n.t("hub.secEyeCare")
                                 detail: ""
                                 onActivated: root.open("settings", "eyecare")
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 50
                                 iconName: "lock"; glyph: "󰌾"
-                                title: "Qulf va ekran"
+                                title: I18n.t("hub.secLock")
                                 detail: ""
                                 onActivated: root.open("settings", "lock")
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 50
                                 iconName: "settings"; glyph: "󰒓"
-                                title: "Tizim va vosita"
+                                title: I18n.t("hub.secSystem")
                                 detail: ""
                                 onActivated: root.open("settings", "system")
                             }
                             ActionTile {
                                 width: (parent.width - 8) / 2; height: 50
                                 iconName: "shield-check"; glyph: "󰚰"
-                                title: "Zaxira va holat"
+                                title: I18n.t("hub.secHealth")
                                 detail: ""
                                 onActivated: root.open("settings", "health")
                             }

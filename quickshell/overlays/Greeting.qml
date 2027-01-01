@@ -32,7 +32,7 @@ Scope {
     }
 
     readonly property string date:
-        Qt.formatDateTime(clock.date, "dddd, d MMMM")
+        I18n.formatDate(clock.date, "full")
 
     readonly property var facts: {
         const out = [];

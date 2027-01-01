@@ -596,7 +596,7 @@ Rectangle {
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Math.round(Weather.temp) + "°  " + Weather.text.toLowerCase()
+                text: Math.round(Weather.temp) + "°  " + Weather.label.toLowerCase()
                 color: Colors.fgDim
                 font.family: Fonts.mono
                 font.pixelSize: Fonts.captionSize

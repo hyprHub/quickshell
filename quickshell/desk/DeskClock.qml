@@ -31,7 +31,7 @@ Item {
     readonly property string hh: Qt.formatDateTime(clock.date, "HH")
     readonly property string mm: Qt.formatDateTime(clock.date, "mm")
     readonly property string date:
-        Qt.formatDateTime(clock.date, "dddd, d MMMM").toLowerCase()
+        I18n.formatDate(clock.date, "full").toLowerCase()
 
     readonly property real dayPart: {
         const d = clock.date;
@@ -238,7 +238,7 @@ Item {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDateTime(clock.date, "ddd d").toLowerCase()
+                    text: I18n.formatDate(clock.date, "shortDay").toLowerCase()
                     color: Colors.fgDim
                     opacity: 0.6
                     font.family: face.mono
@@ -570,7 +570,7 @@ Item {
 
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatDateTime(clock.date, "ddd d MMM").toLowerCase()
+                    text: I18n.formatDate(clock.date, "shortDayMonth").toLowerCase()
                     color: Colors.fgDim
                     opacity: 0.55
                     font.family: face.mono

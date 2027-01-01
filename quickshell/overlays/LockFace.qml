@@ -91,7 +91,7 @@ Item {
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatDateTime(clock.date, "dddd, d MMMM")
+            text: I18n.formatDate(clock.date, "full")
             color: Qt.rgba(1, 1, 1, 0.82)
             font.family: Fonts.display
             font.pixelSize: 22

@@ -48,6 +48,52 @@ Singleton {
         return n + " " + root.plural(key, n);
     }
 
+    function isUz() { return root.lang === "uz"; }
+
+    function weekdayShort(d) {
+        const dt = (d instanceof Date) ? d : new Date(d);
+        if (isNaN(dt.getTime())) return "";
+        const uz = ["ya", "du", "se", "ch", "pa", "ju", "sh"];
+        const en = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+        return (root.isUz() ? uz : en)[dt.getDay()];
+    }
+
+    function weekdayLong(d) {
+        const dt = (d instanceof Date) ? d : new Date(d);
+        if (isNaN(dt.getTime())) return "";
+        const uz = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+        const en = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        return (root.isUz() ? uz : en)[dt.getDay()];
+    }
+
+    function monthShort(d) {
+        const dt = (d instanceof Date) ? d : new Date(d);
+        if (isNaN(dt.getTime())) return "";
+        const uz = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
+        const en = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+        return (root.isUz() ? uz : en)[dt.getMonth()];
+    }
+
+    function monthLong(d) {
+        const dt = (d instanceof Date) ? d : new Date(d);
+        if (isNaN(dt.getTime())) return "";
+        const uz = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentyabr", "oktyabr", "noyabr", "dekabr"];
+        const en = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        return (root.isUz() ? uz : en)[dt.getMonth()];
+    }
+
+    function formatDate(d, mode) {
+        const dt = (d instanceof Date) ? d : new Date(d);
+        if (isNaN(dt.getTime())) return "";
+        if (mode === "fullYear")
+            return root.weekdayLong(dt) + ", " + dt.getDate() + " " + root.monthLong(dt) + " " + dt.getFullYear();
+        if (mode === "shortDay")
+            return root.weekdayShort(dt) + " " + dt.getDate();
+        if (mode === "shortDayMonth")
+            return root.weekdayShort(dt) + " " + dt.getDate() + " " + root.monthShort(dt);
+        return root.weekdayLong(dt) + ", " + dt.getDate() + " " + root.monthLong(dt);
+    }
+
     readonly property string dir:
         Quickshell.shellDir + "/lang/"
 

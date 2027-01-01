@@ -15,6 +15,9 @@ Item {
 
     readonly property bool editing: DeskLayout.editing
     readonly property bool selected: DeskLayout.selected === entry.key
+    readonly property bool toolsAbove: (frame.y + frame.height + 68) > frame.fieldHeight
+
+    z: frame.dragging ? 200 : (frame.selected ? 100 : 1)
 
     readonly property real minSize: {
         const it = widget.item;
@@ -245,13 +248,18 @@ Item {
         }
     }
 
-    Row {
+    Rectangle {
         id: tools
 
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.bottom
-        anchors.topMargin: 18
-        spacing: 8
+        y: frame.toolsAbove ? -height - 14 : frame.height + 14
+        width: toolsRow.implicitWidth + 16
+        height: Math.max(toolsRow.implicitHeight + 10, 42)
+        radius: 16
+        color: Colors.alpha(Colors.bg, 0.96)
+        border.width: 1
+        border.color: Colors.alpha(Colors.outline, 0.45)
+        antialiasing: true
 
         opacity: frame.editing && frame.selected ? 1 : 0
         visible: opacity > 0.01
@@ -265,30 +273,36 @@ Item {
             }
         }
 
-        FaceBadge {
-            anchors.verticalCenter: parent.verticalCenter
-            entry: frame.entry
-        }
+        Row {
+            id: toolsRow
+            anchors.centerIn: parent
+            spacing: 8
 
-        IconButton {
-            glyph: "󰐕"
-            tip: I18n.t("act.bigger")
-            tint: Colors.accentAlt
-            onActivated: frame.grow(0.15)
-        }
+            FaceBadge {
+                anchors.verticalCenter: parent.verticalCenter
+                entry: frame.entry
+            }
 
-        IconButton {
-            glyph: "󰍴"
-            tip: I18n.t("act.smaller")
-            tint: Colors.accentAlt
-            onActivated: frame.grow(-0.15)
-        }
+            IconButton {
+                glyph: "󰐕"
+                tip: I18n.t("act.bigger")
+                tint: Colors.accentAlt
+                onActivated: frame.grow(0.15)
+            }
 
-        IconButton {
-            glyph: "󰩹"
-            tip: I18n.t("act.remove")
-            tint: Colors.bad
-            onActivated: DeskLayout.remove(frame.entry.key)
+            IconButton {
+                glyph: "󰍴"
+                tip: I18n.t("act.smaller")
+                tint: Colors.accentAlt
+                onActivated: frame.grow(-0.15)
+            }
+
+            IconButton {
+                glyph: "󰩹"
+                tip: I18n.t("act.remove")
+                tint: Colors.bad
+                onActivated: DeskLayout.remove(frame.entry.key)
+            }
         }
     }
 }

@@ -7,7 +7,7 @@
 **Arch Linux + Hyprland uchun modulli, qurilmaga moslashadigan Quickshell ish stoli muhiti**
 
 [![CI](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml/badge.svg)](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.1.28-7e9ec9)
+![Version](https://img.shields.io/badge/version-4.1.30-7e9ec9)
 ![License](https://img.shields.io/badge/license-GPL--3.0-88b392)
 ![Platform](https://img.shields.io/badge/Arch_Linux-Hyprland-1793d1?logo=archlinux&logoColor=white)
 
@@ -17,7 +17,13 @@
 
 ---
 
-## v4.1.28 yangiliklari
+## v4.1.30 yangiliklari
+
+- **To'liq O'zbekcha / Inglizcha lokalizatsiya:** `I18n.formatDate()`, `weekdayShort()` va `monthLong()` qo'shildi; `DeskWeather`, `DeskClock`, `Modules`, `Greeting` va `LockFace` sanalari endi tanlangan tilga qarab avtomatik o'zgaradi.
+- **Ob-havo holati tarjimasi (`services/Weather.qml`):** `Weather.label` orqali `overcast` kabi `wttr.in` holatlari o'zbekchaga (`to'liq bulutli`, `ochiq havo`, `yomg'ir`, `qor`) tarjima qilinadi.
+- **Widget ko'rinish nomlari va Tizim markazi:** `FaceBadge.qml` dagi 67 ta `face.*` (`full` -> `to'liq`, `compact` -> `ixcham`) va `HubPanel.qml` dagi 16 ta `hub.*` kalit ikkala til fayliga ham qo'shildi.
+
+## Avvalgi: v4.1.28
 
 - **`services/Weather.qml`:** `wttr.in` so'rovidagi ikki marta `encodeURIComponent` xatosi tuzatildi va takrorlangan `glyph` mantiqi `glyphFor()` ga ulandi.
 - **`desk/DeskFrame.qml`:** Sudrashni qo'yib yuborishda `fieldWidth`/`fieldHeight <= 0` himoyasi qo'shildi (`NaN`/`Infinity` koordinata saqlanishining oldi olindi).

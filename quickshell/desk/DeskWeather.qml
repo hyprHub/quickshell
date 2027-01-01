@@ -85,7 +85,7 @@ Item {
 
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: Weather.text
+                text: Weather.label
                 color: Colors.fgDim
                 opacity: 0.7
                 font.family: face.mono
@@ -180,7 +180,7 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: Weather.error !== "" ? Weather.error : Weather.text.toLowerCase()
+                    text: Weather.error !== "" ? Weather.error : Weather.label.toLowerCase()
                     color: Weather.error !== "" ? Colors.bad : Colors.fgDim
                     opacity: 0.8
                     elide: Text.ElideRight
@@ -211,7 +211,7 @@ Item {
 
                             Text {
                                 anchors.horizontalCenter: parent.horizontalCenter
-                                text: Qt.formatDateTime(new Date(modelData.date), "ddd").toLowerCase()
+                                text: I18n.weekdayShort(modelData.date)
                                 color: Colors.fgDim
                                 opacity: index === 0 ? 0.9 : 0.55
                                 font.family: face.mono
@@ -287,7 +287,7 @@ Item {
                     }
 
                     Text {
-                        text: Weather.text.toLowerCase()
+                        text: Weather.label.toLowerCase()
                         color: Colors.fgDim
                         opacity: 0.75
                         font.family: face.mono
@@ -418,7 +418,7 @@ Item {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: Qt.formatDateTime(new Date(modelData.date), "ddd").toLowerCase()
+                        text: I18n.weekdayShort(modelData.date)
                         color: Colors.fgDim
                         opacity: 0.55
                         font.family: face.mono
@@ -547,7 +547,7 @@ Item {
                 }
 
                 Text {
-                    text: Weather.text.toLowerCase()
+                    text: Weather.label.toLowerCase()
                     color: Colors.fg
                     opacity: 0.8
                     font.family: face.mono

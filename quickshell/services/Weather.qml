@@ -113,6 +113,36 @@ Singleton {
 
     readonly property string glyph: root.glyphFor(root.code, root.day)
 
+    function localizedCondition(code, fallbackText) {
+        if (I18n.lang !== "uz")
+            return String(fallbackText || "");
+        const c = Number(code);
+        if (c === 113) return root.day ? "ochiq havo" : "musaffo tun";
+        if (c === 116) return "qisman bulutli";
+        if (c === 119) return "bulutli";
+        if (c === 122) return "to'liq bulutli";
+        if (c === 143) return "tumanli";
+        if (c === 248 || c === 260) return "qalin tuman";
+        if (c >= 176 && c <= 200) return "qisqa yomg'ir";
+        if (c >= 263 && c <= 284) return "mayda yomg'ir";
+        if (c >= 293 && c <= 314) return "yomg'ir";
+        if (c >= 317 && c <= 338) return "qor";
+        if (c >= 350 && c <= 377) return "qor aralash yomg'ir";
+        if (c >= 386 && c <= 395) return "momaqaldiroq";
+        const low = String(fallbackText || "").toLowerCase();
+        if (low.indexOf("overcast") >= 0) return "to'liq bulutli";
+        if (low.indexOf("partly cloudy") >= 0) return "qisman bulutli";
+        if (low.indexOf("cloudy") >= 0) return "bulutli";
+        if (low.indexOf("sunny") >= 0 || low.indexOf("clear") >= 0) return "ochiq havo";
+        if (low.indexOf("rain") >= 0 || low.indexOf("drizzle") >= 0) return "yomg'ir";
+        if (low.indexOf("snow") >= 0) return "qor";
+        if (low.indexOf("mist") >= 0 || low.indexOf("fog") >= 0) return "tuman";
+        if (low.indexOf("thunder") >= 0) return "momaqaldiroq";
+        return String(fallbackText || "");
+    }
+
+    readonly property string label: root.localizedCondition(root.code, root.text)
+
     readonly property color tint: {
         const c = root.code;
         if (!root.day) return Colors.accentAlt;
