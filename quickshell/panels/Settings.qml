@@ -268,7 +268,7 @@ Scope {
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 2
                                 Text {
-                                    text: "HyprHub Shell v4.1.24"
+                                    text: "HyprHub Shell v4.1.31"
                                     color: Colors.fg
                                     font.family: Fonts.display
                                     font.pixelSize: Fonts.titleSize
@@ -305,7 +305,7 @@ Scope {
 
                             Text {
                                 anchors.centerIn: parent
-                                text: "GitHub: github.com/hyprHub/quickshell"
+                                text: "GitHub: github.com/hyprHub/quickshell" // i18n-ignore
                                 color: Colors.accent
                                 font.family: Fonts.sans
                                 font.pixelSize: Fonts.bodySize
@@ -628,7 +628,7 @@ Scope {
 
                                 Text {
                                     width: parent.width - 70
-                                    text: "Rang harorati (2200K–5500K)"
+                                    text: I18n.t("set.ec.tempRange")
                                     color: Colors.fgDim
                                     font.family: root.mono
                                     font.pixelSize: Fonts.captionSize
@@ -658,9 +658,9 @@ Scope {
 
                             Repeater {
                                 model: [
-                                    { k: 2700, label: "2700K Juda iliq" },
-                                    { k: 3200, label: "3200K Normal" },
-                                    { k: 4200, label: "4200K Yengil" }
+                                    { k: 2700, label: I18n.t("set.ec.warm") },
+                                    { k: 3200, label: I18n.t("set.ec.normal") },
+                                    { k: 4200, label: I18n.t("set.ec.mild") }
                                 ]
                                 delegate: Rectangle {
                                     required property var modelData
@@ -692,7 +692,7 @@ Scope {
 
                         Text {
                             width: parent.width
-                            text: "Mexanizm: " + (NightRead.backend !== "" ? NightRead.backend : "QML overlay (amber)")
+                            text: I18n.t("set.ec.backend") + ": " + (NightRead.backend !== "" ? NightRead.backend : "QML overlay (amber)")
                             color: Colors.fgDim
                             font.family: root.mono
                             font.pixelSize: Fonts.captionSize
@@ -703,11 +703,11 @@ Scope {
                         visible: root.activeTab === "eyecare"
                         width: parent.width
                         glyph: "󰈈"
-                        title: "Ko‘z himoyasi"
+                        title: I18n.t("set.ec.title")
 
                         SettingsToggle {
                             width: parent.width
-                            title: "Tanaffus eslatmalari"
+                            title: I18n.t("set.ec.breaks")
                             checked: EyeCare.enabled
                             onToggled: (value) => EyeCare.setEnabled(value)
                         }
@@ -762,7 +762,7 @@ Scope {
                             spacing: 6
                             visible: EyeCare.enabled
                             Text {
-                                text: "Ish oralig‘i (daqiqa)"
+                                text: I18n.t("set.ec.workMin")
                                 color: Colors.fgDim
                                 font.family: root.mono
                                 font.pixelSize: Fonts.captionSize
@@ -806,7 +806,7 @@ Scope {
                             spacing: 6
                             visible: EyeCare.enabled
                             Text {
-                                text: "Tanaffus davomiyligi (daqiqa)"
+                                text: I18n.t("set.ec.breakMin")
                                 color: Colors.fgDim
                                 font.family: root.mono
                                 font.pixelSize: Fonts.captionSize
@@ -848,7 +848,7 @@ Scope {
                         SettingsToggle {
                             width: parent.width
                             visible: EyeCare.enabled
-                            title: "Tanaffusda ekranni qulflash"
+                            title: I18n.t("set.ec.lockOnBreak")
                             checked: EyeCare.lockOnBreak
                             onToggled: (value) => EyeCare.setLockOnBreak(value)
                         }
@@ -859,9 +859,9 @@ Scope {
                             spacing: 8
                             Repeater {
                                 model: [
-                                    { key: "break", label: "Tanaffus" },
-                                    { key: "snooze", label: "+5 daq" },
-                                    { key: "reset", label: "Qayta" }
+                                    { key: "break", label: I18n.t("set.ec.btnBreak") },
+                                    { key: "snooze", label: I18n.t("set.ec.btnSnooze") },
+                                    { key: "reset", label: I18n.t("set.ec.btnReset") }
                                 ]
                                 delegate: Rectangle {
                                     required property var modelData
@@ -897,11 +897,11 @@ Scope {
                         visible: root.activeTab === "lock"
                         width: parent.width
                         glyph: "󰌾"
-                        title: "Avto-qulf va hyprlock"
+                        title: I18n.t("set.lk.title")
 
                         SettingsToggle {
                             width: parent.width
-                            title: "Avto-qulf (hypridle)"
+                            title: I18n.t("set.lk.autoLock")
                             checked: LockConfig.idleEnabled
                             onToggled: (value) => LockConfig.setIdleEnabled(value)
                         }
@@ -911,7 +911,7 @@ Scope {
                             spacing: 6
                             visible: LockConfig.idleEnabled
                             Text {
-                                text: "Qulflash vaqti (daqiqa)"
+                                text: I18n.t("set.lk.lockAfter")
                                 color: Colors.fgDim
                                 font.family: root.mono
                                 font.pixelSize: Fonts.captionSize
@@ -953,7 +953,7 @@ Scope {
                         SettingsToggle {
                             width: parent.width
                             visible: LockConfig.idleEnabled
-                            title: "Ekranni o‘chirish (DPMS)"
+                            title: I18n.t("set.lk.dpms")
                             checked: LockConfig.dpmsEnabled
                             onToggled: (value) => LockConfig.setDpmsEnabled(value)
                         }
@@ -963,7 +963,7 @@ Scope {
                             spacing: 6
                             visible: LockConfig.idleEnabled && LockConfig.dpmsEnabled
                             Text {
-                                text: "O‘chirish vaqti (daqiqa)"
+                                text: I18n.t("set.lk.dpmsAfter")
                                 color: Colors.fgDim
                                 font.family: root.mono
                                 font.pixelSize: Fonts.captionSize
@@ -1006,7 +1006,7 @@ Scope {
                         SettingsToggle {
                             width: parent.width
                             visible: LockConfig.idleEnabled
-                            title: "Yorug‘likni pasaytirish"
+                            title: I18n.t("set.lk.dim")
                             checked: LockConfig.dimEnabled
                             onToggled: (value) => LockConfig.setDimEnabled(value)
                         }
@@ -1016,7 +1016,7 @@ Scope {
                             spacing: 6
                             visible: LockConfig.idleEnabled && LockConfig.dimEnabled
                             Text {
-                                text: "Qulfdan oldin pasaytirish"
+                                text: I18n.t("set.lk.dimBefore")
                                 color: Colors.fgDim
                                 font.family: root.mono
                                 font.pixelSize: Fonts.captionSize
@@ -1057,14 +1057,14 @@ Scope {
 
                         SettingsToggle {
                             width: parent.width
-                            title: "Uxlashdan oldin qulflash"
+                            title: I18n.t("set.lk.lockSleep")
                             checked: LockConfig.lockBeforeSleep
                             onToggled: (value) => LockConfig.setLockBeforeSleep(value)
                         }
 
                         SettingsToggle {
                             width: parent.width
-                            title: "Ekran yoqilganda qulfni saqlash"
+                            title: I18n.t("set.lk.afterSleep")
                             checked: LockConfig.lockOnWake
                             onToggled: (value) => LockConfig.setLockOnWake(value)
                         }
@@ -1073,7 +1073,7 @@ Scope {
                             width: parent.width
                             spacing: 6
                             Text {
-                                text: "hyprlock foni"
+                                text: I18n.t("set.lk.bg")
                                 color: Colors.fgDim
                                 font.family: root.mono
                                 font.pixelSize: Fonts.captionSize
@@ -1083,9 +1083,9 @@ Scope {
                                 spacing: 6
                                 Repeater {
                                     model: [
-                                        { key: "screenshot", label: "Ekran rasmi" },
-                                        { key: "wallpaper", label: "Hozirgi fon" },
-                                        { key: "solid", label: "Qora rang" }
+                                        { key: "screenshot", label: I18n.t("set.lk.bgShot") },
+                                        { key: "wallpaper", label: I18n.t("set.lk.bgWall") },
+                                        { key: "solid", label: I18n.t("set.lk.bgSolid") }
                                     ]
                                     delegate: Rectangle {
                                         required property var modelData
@@ -1121,7 +1121,7 @@ Scope {
                             spacing: 6
                             visible: LockConfig.bgMode !== "solid"
                             Text {
-                                text: "Xiralashtirish (blur)"
+                                text: I18n.t("set.lk.blur")
                                 color: Colors.fgDim
                                 font.family: root.mono
                                 font.pixelSize: Fonts.captionSize
@@ -1164,7 +1164,7 @@ Scope {
                             width: parent.width
                             spacing: 6
                             Text {
-                                text: "Soat o‘lchami"
+                                text: I18n.t("set.lk.clockSize")
                                 color: Colors.fgDim
                                 font.family: root.mono
                                 font.pixelSize: Fonts.captionSize
@@ -1205,31 +1205,31 @@ Scope {
 
                         SettingsToggle {
                             width: parent.width
-                            title: "O‘zbekcha sana"
+                            title: I18n.t("set.lk.localDate")
                             checked: LockConfig.showDate
                             onToggled: (value) => LockConfig.setShowDate(value)
                         }
                         SettingsToggle {
                             width: parent.width
-                            title: "Foydalanuvchi nomi"
+                            title: I18n.t("set.lk.user")
                             checked: LockConfig.showUser
                             onToggled: (value) => LockConfig.setShowUser(value)
                         }
                         SettingsToggle {
                             width: parent.width
-                            title: "Batareya ko‘rsatkichi"
+                            title: I18n.t("set.lk.battery")
                             checked: LockConfig.showBattery
                             onToggled: (value) => LockConfig.setShowBattery(value)
                         }
                         SettingsToggle {
                             width: parent.width
-                            title: "Klaviatura tili"
+                            title: I18n.t("set.lk.kbLayout")
                             checked: LockConfig.showLayout
                             onToggled: (value) => LockConfig.setShowLayout(value)
                         }
                         SettingsToggle {
                             width: parent.width
-                            title: "Silliq animatsiyalar"
+                            title: I18n.t("set.lk.anims")
                             checked: LockConfig.animationsEnabled
                             onToggled: (value) => LockConfig.setAnimationsEnabled(value)
                         }
@@ -1238,7 +1238,7 @@ Scope {
                             width: parent.width
                             spacing: 6
                             Text {
-                                text: "Parol maydoni matni"
+                                text: I18n.t("set.lk.placeholder")
                                 color: Colors.fgDim
                                 font.family: root.mono
                                 font.pixelSize: Fonts.captionSize
@@ -1329,7 +1329,7 @@ Scope {
                                 border.color: Colors.alpha(Colors.outline, 0.25)
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Qulflash"
+                                    text: I18n.t("set.lk.lockNow")
                                     color: Colors.fg
                                     font.family: Fonts.display
                                     font.pixelSize: Fonts.captionSize
@@ -1350,7 +1350,7 @@ Scope {
                                 border.color: Colors.alpha(Colors.outline, 0.25)
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Standart"
+                                    text: I18n.t("set.lk.defaults")
                                     color: Colors.fg
                                     font.family: Fonts.display
                                     font.pixelSize: Fonts.captionSize

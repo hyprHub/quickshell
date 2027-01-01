@@ -260,36 +260,36 @@ Singleton {
     }
 
     readonly property var knobs: [
-        { id: "PageSize",       label: "print.media",     kind: "choice",
+        { id: "PageSize",       label: "print.media",     kind: "choice", // i18n-ignore
           prefer: ["A4", "A5", "Letter", "Legal", "A3"] },
-        { id: "MediaType",      label: "print.paperType", kind: "choice",
+        { id: "MediaType",      label: "print.paperType", kind: "choice", // i18n-ignore
           prefer: ["PlainPaper", "ThickPaper", "LABELS", "Envelope"] },
-        { id: "Duplex",         label: "print.sides",     kind: "choice",
+        { id: "Duplex",         label: "print.sides",     kind: "choice", // i18n-ignore
           prefer: ["None", "DuplexNoTumble", "DuplexTumble"] },
-        { id: "ColorModel",     label: "print.color",     kind: "choice",
+        { id: "ColorModel",     label: "print.color",     kind: "choice", // i18n-ignore
           prefer: ["Gray", "RGB", "CMYK"] },
-        { id: "CNHalftone",     label: "print.halftone",  kind: "choice",
+        { id: "CNHalftone",     label: "print.halftone",  kind: "choice", // i18n-ignore
           prefer: ["Gradation", "Resolution", "Off"] },
-        { id: "CNTonerDensity", label: "print.density",   kind: "slider" },
-        { id: "CNDraftMode",    label: "print.tonerSave", kind: "toggle" },
-        { id: "CNSkipBlank",    label: "print.skipBlank", kind: "toggle" },
-        { id: "CNSuperSmooth",  label: "print.refine",    kind: "toggle" },
-        { id: "Collate",        label: "print.collate",   kind: "toggle" },
+        { id: "CNTonerDensity", label: "print.density",   kind: "slider" }, // i18n-ignore
+        { id: "CNDraftMode",    label: "print.tonerSave", kind: "toggle" }, // i18n-ignore
+        { id: "CNSkipBlank",    label: "print.skipBlank", kind: "toggle" }, // i18n-ignore
+        { id: "CNSuperSmooth",  label: "print.refine",    kind: "toggle" }, // i18n-ignore
+        { id: "Collate",        label: "print.collate",   kind: "toggle" }, // i18n-ignore
 
-        { id: "CNSpecialPrintAdjustmentA", label: "print.adjustA", kind: "choice",
+        { id: "CNSpecialPrintAdjustmentA", label: "print.adjustA", kind: "choice", // i18n-ignore
           advanced: true, prefer: ["Off", "Mode1", "Mode2", "Mode3", "Mode4"] },
-        { id: "CNSpecialPrintAdjustmentB", label: "print.adjustB", kind: "choice",
+        { id: "CNSpecialPrintAdjustmentB", label: "print.adjustB", kind: "choice", // i18n-ignore
           advanced: true, prefer: ["Off", "Mode1", "Mode2", "Mode3"] },
-        { id: "CNSpecialPrintingModeA", label: "print.modeA", kind: "choice",
+        { id: "CNSpecialPrintingModeA", label: "print.modeA", kind: "choice", // i18n-ignore
           advanced: true, prefer: ["None", "Settings1", "Settings2"] },
-        { id: "CNSpecialPrintingModeB", label: "print.modeB", kind: "choice",
+        { id: "CNSpecialPrintingModeB", label: "print.modeB", kind: "choice", // i18n-ignore
           advanced: true, prefer: ["None", "Settings1"] },
-        { id: "CNOutputAdjustment",  label: "print.outAdjust",  kind: "toggle", advanced: true },
-        { id: "CNDetectPaperSize",   label: "print.detectSize", kind: "toggle", advanced: true },
-        { id: "CNRotatePrint",       label: "print.rotate",     kind: "toggle", advanced: true },
-        { id: "BindEdge",            label: "print.bindEdge",   kind: "choice",
+        { id: "CNOutputAdjustment",  label: "print.outAdjust",  kind: "toggle", advanced: true }, // i18n-ignore
+        { id: "CNDetectPaperSize",   label: "print.detectSize", kind: "toggle", advanced: true }, // i18n-ignore
+        { id: "CNRotatePrint",       label: "print.rotate",     kind: "toggle", advanced: true }, // i18n-ignore
+        { id: "BindEdge",            label: "print.bindEdge",   kind: "choice", // i18n-ignore
           advanced: true, prefer: ["Left", "Top"] },
-        { id: "InputSlot",           label: "print.source",     kind: "choice",
+        { id: "InputSlot",           label: "print.source",     kind: "choice", // i18n-ignore
           advanced: true, prefer: ["Auto", "Cassette", "Manual", "MF"] }
     ]
 

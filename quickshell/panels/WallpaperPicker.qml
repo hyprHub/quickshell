@@ -813,7 +813,7 @@ Scope {
                 visible: !root.isle
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 60
-                text: search.text !== "" ? search.text : "Type to search"
+                text: search.text !== "" ? search.text : I18n.t("wall.typeToSearch")
                 color: Qt.rgba(1, 1, 1, search.text !== "" ? 0.9 : 0.35)
                 font.family: Fonts.display
                 font.pixelSize: Fonts.sectionSize
@@ -822,7 +822,7 @@ Scope {
             Text {
                 anchors.centerIn: parent
                 visible: root.results.length === 0
-                text: "No wallpapers"
+                text: I18n.t("wall.empty")
                 color: Qt.rgba(1, 1, 1, 0.5)
                 font.family: Fonts.display
                 font.pixelSize: Fonts.sectionSize

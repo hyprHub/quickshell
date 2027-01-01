@@ -312,10 +312,10 @@ Item {
 
                 Repeater {
                     model: [
-                        { glyph: "󰔏", label: "feels", value: Math.round(Weather.feels) + "°" },
-                        { glyph: "󰖌", label: "humid", value: Weather.humidity + "%" },
-                        { glyph: "󰖝", label: "wind",  value: Math.round(Weather.wind) + " km/h" },
-                        { glyph: "󰔐", label: "range",
+                        { glyph: "󰔏", label: I18n.t("weather.feels"), value: Math.round(Weather.feels) + "°" },
+                        { glyph: "󰖌", label: I18n.t("weather.humid"), value: Weather.humidity + "%" },
+                        { glyph: "󰖝", label: I18n.t("weather.wind"),  value: Math.round(Weather.wind) + " km/h" },
+                        { glyph: "󰔐", label: I18n.t("weather.range"),
                           value: face.today ? face.today.min + "° / " + face.today.max + "°" : "—" }
                     ]
 

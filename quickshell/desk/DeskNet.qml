@@ -784,9 +784,9 @@ Item {
                     Repeater {
                         model: [
                             { glyph: "󰇚", value: Network.rxRate, tint: Colors.accent,
-                              label: "down" },
+                              label: I18n.t("net.down") },
                             { glyph: "󰕒", value: Network.txRate, tint: Colors.accentAlt,
-                              label: "up" }
+                              label: I18n.t("net.up") }
                         ]
 
                         Column {

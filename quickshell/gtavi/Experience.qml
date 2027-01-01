@@ -542,11 +542,11 @@ FocusScope {
 
                 Repeater {
                     model: [
-                        { at: 0, cells: -1, text: sc.days === 1 ? "DAY" : "DAYS" },
-                        { at: 1, cells: 2, text: "HOURS" },
-                        { at: 2, cells: 2, text: "MINUTES" },
-                        { at: 3, cells: 2, text: "SECONDS" },
-                        { at: 4, cells: 3, text: "MS" }
+                        { at: 0, cells: -1, text: sc.days === 1 ? I18n.t("gta.day") : I18n.t("gta.days") },
+                        { at: 1, cells: 2, text: I18n.t("gta.hours") },
+                        { at: 2, cells: 2, text: I18n.t("gta.minutes") },
+                        { at: 3, cells: 2, text: I18n.t("gta.seconds") },
+                        { at: 4, cells: 3, text: I18n.t("gta.ms") }
                     ]
                     Text {
                         required property var modelData
@@ -605,7 +605,7 @@ FocusScope {
                 id: outNow
                 y: (1 - sc.swapP) * height * 0.95
                 opacity: Math.min(1, sc.swapP * 1.5)
-                text: "OUT NOW"
+                text: I18n.t("gta.outNow")
                 color: sc.cream
                 font.family: Fonts.display
                 font.weight: Font.ExtraBold

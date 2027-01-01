@@ -34,7 +34,7 @@ Singleton {
     property bool showBattery: true
     property bool showLayout: true
     property bool animationsEnabled: true
-    property string placeholder: "Parolni kiriting"
+    property string placeholder: I18n.t("lock.passwordPlaceholder")
 
     function _loadFromObject(cfg) {
         if (!cfg) return;

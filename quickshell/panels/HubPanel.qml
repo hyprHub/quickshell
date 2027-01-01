@@ -630,7 +630,7 @@ Scope {
                                 Text {
                                     width: parent.width - 36
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: "Ekran rejimi — " + Displays.count
+                                    text: I18n.t("hub.displayMode") + " — " + Displays.count
                                     color: Colors.fgDim; opacity: 0.72
                                     font.family: Prefs.apple ? Fonts.display : Fonts.mono
                                     font.pixelSize: Fonts.captionSize
@@ -664,10 +664,10 @@ Scope {
                             spacing: 6
                             Repeater {
                                 model: [
-                                    { key: "extend", label: "Kengaytirish" },
-                                    { key: "mirror", label: "Nusxa (Mirror)" },
-                                    { key: "internal", label: "Faqat ichki" },
-                                    { key: "external", label: "Faqat HDMI" }
+                                    { key: "extend", label: I18n.t("hub.extend") },
+                                    { key: "mirror", label: I18n.t("hub.mirror") },
+                                    { key: "internal", label: I18n.t("hub.internalOnly") },
+                                    { key: "external", label: I18n.t("hub.externalOnly") }
                                 ]
                                 delegate: Rectangle {
                                     required property var modelData

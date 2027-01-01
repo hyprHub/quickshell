@@ -24,11 +24,8 @@ Singleton {
         const value = root.table[key];
         if (value !== undefined)
             return value;
-        const spare = root.fallback[key];
-        if (spare !== undefined)
-            return spare;
         const builtin = root.lang === "uz" ? Embedded.uz[key] : Embedded.en[key];
-        return builtin !== undefined ? builtin : key;
+        return builtin !== undefined ? builtin : ("⟦" + key + "⟧");
     }
 
     function list(key) {

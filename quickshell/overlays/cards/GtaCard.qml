@@ -112,7 +112,7 @@ Item {
         }
 
         Text {
-            text: "NOVEMBER 19, 2026 — CLICK TO OPEN"
+            text: I18n.t("gta.cardSub")
             color: "#e5ddff"
             opacity: 0.45
             font.family: Fonts.display

@@ -409,7 +409,7 @@ Item {
                     elide: Text.ElideRight
                 }
                 Text {
-                    text: "↵  Run in shell"
+                    text: "↵  " + I18n.t("launcher.runInShell")
                     color: Qt.rgba(1, 1, 1, 0.45)
                     font.family: Fonts.display
                     font.pixelSize: Fonts.bodySize

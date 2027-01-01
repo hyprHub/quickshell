@@ -82,7 +82,7 @@ Scope {
 
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: "Ko‘z uchun tanaffus"
+                                text: I18n.t("eyecare.breakTitle")
                                 color: Colors.fg
                                 font.family: Fonts.display
                                 font.pixelSize: Fonts.headingSize + 2
@@ -103,7 +103,7 @@ Scope {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
                             wrapMode: Text.WordWrap
-                            text: "Uzoqroqqa qarang, ko‘zingizni yengil yumib-oching va elkangizni bo‘shashtiring."
+                            text: I18n.t("eyecare.breakBody")
                             color: Colors.fgDim
                             font.family: Fonts.display
                             font.pixelSize: Fonts.bodySize
@@ -147,7 +147,7 @@ Scope {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "+5 daqiqa"
+                                    text: I18n.t("eyecare.snooze5")
                                     color: Colors.fg
                                     font.family: Fonts.display
                                     font.pixelSize: Fonts.bodySize
@@ -176,7 +176,7 @@ Scope {
 
                                 Text {
                                     anchors.centerIn: parent
-                                    text: "Tugatish"
+                                    text: I18n.t("eyecare.finish")
                                     color: Colors.onFill(Colors.accent)
                                     font.family: Fonts.display
                                     font.pixelSize: Fonts.bodySize

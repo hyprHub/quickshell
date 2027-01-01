@@ -7,7 +7,7 @@
 **A modular, hardware-aware Quickshell desktop for Arch Linux + Hyprland**
 
 [![CI](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml/badge.svg)](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.1.30-7e9ec9)
+![Version](https://img.shields.io/badge/version-4.1.31-7e9ec9)
 ![License](https://img.shields.io/badge/license-GPL--3.0-88b392)
 ![Platform](https://img.shields.io/badge/Arch_Linux-Hyprland-1793d1?logo=archlinux&logoColor=white)
 
@@ -17,7 +17,7 @@
 
 ---
 
-## What's new in v4.1.30
+## What's new in v4.1.31
 
 - **Complete Uzbek / English localization:** Added `I18n.formatDate()` / `weekdayShort()` / `monthLong()` helpers and updated `DeskWeather`, `DeskClock`, `Modules`, `Greeting`, and `LockFace` so dates and weekdays switch cleanly with the selected language.
 - **Localized weather conditions (`services/Weather.qml`):** Added `Weather.label` translating `wttr.in` conditions (such as `overcast` -> `to'liq bulutli`) in Uzbek mode.

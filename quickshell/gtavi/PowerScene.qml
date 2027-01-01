@@ -21,15 +21,15 @@ FocusScope {
 
     readonly property string home: Quickshell.env("HOME")
     readonly property var actions: [
-        { key: "L", label: "LOCK", sub: "SCREEN OFF — SESSION STAYS",
+        { key: "L", label: I18n.t("gta.lock"), sub: I18n.t("gta.lockSub"),
           run: [Quickshell.shellPath("scripts/lock.sh")], farewell: false },
-        { key: "S", label: "SLEEP", sub: "TO RAM — WAKES INSTANTLY",
+        { key: "S", label: I18n.t("gta.sleep"), sub: I18n.t("gta.sleepSub"),
           run: ["loginctl", "suspend"], farewell: false },
-        { key: "E", label: "LOG OUT", sub: "END THE HYPRLAND SESSION",
+        { key: "E", label: I18n.t("gta.logout"), sub: I18n.t("gta.logoutSub"),
           run: ["hyprctl", "dispatch", "exit"], farewell: true },
-        { key: "R", label: "RESTART", sub: "EVERY PROGRAM WILL CLOSE",
+        { key: "R", label: I18n.t("gta.restart"), sub: I18n.t("gta.restartSub"),
           run: ["loginctl", "reboot"], farewell: true },
-        { key: "P", label: "SHUT DOWN", sub: "EVERY PROGRAM WILL CLOSE",
+        { key: "P", label: I18n.t("gta.shutdown"), sub: I18n.t("gta.shutdownSub"),
           run: ["loginctl", "poweroff"], farewell: true }
     ]
     property int selected: 0
@@ -261,7 +261,7 @@ FocusScope {
                 id: title
                 y: -(fm.ascent - 0.75 * font.pixelSize) + (1 - sc.titleP) * parent.height * 1.1
                 opacity: Math.min(1, sc.titleP * 1.6)
-                text: "LEAVING VICE CITY?"
+                text: I18n.t("gta.leaving")
                 color: sc.cream
                 font.family: Fonts.display
                 font.weight: Font.ExtraBold
@@ -290,7 +290,7 @@ FocusScope {
 
         Text {
             opacity: 0.6 * sc.hintP
-            text: "←  →  CHOOSE — ENTER  CONFIRM — L  S  E  R  P  DIRECT — ESC  CLOSE"
+            text: I18n.t("gta.hint")
             color: sc.lilac
             font.family: Fonts.display
             font.weight: Font.DemiBold

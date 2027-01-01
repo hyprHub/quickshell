@@ -72,7 +72,7 @@ Scope {
                             label = m[2].toUpperCase() + "  " + m[3].replace("x", " × ");
                             meta = m[1];
                         } else {
-                            label = "Image";
+                            label = I18n.t("clip.image");
                         }
                     } else {
                         const oneLine = body.replace(/\s+/g, " ").trim();

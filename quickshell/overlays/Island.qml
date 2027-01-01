@@ -930,7 +930,7 @@ Scope {
         let held = kind;
         switch (kind) {
         case "media":
-            root.demo = { media: { title: "Tungi ekspress", artist: "Musiqa — namuna",
+            root.demo = { media: { title: I18n.t("island.demoMediaTitle"), artist: I18n.t("island.demoMediaArtist"),
                                    art: "", progress: 0.36, length: 214 } };
             break;
         case "osd":
@@ -964,7 +964,7 @@ Scope {
             card = false;
             break;
         case "timer":
-            root.demo = { timer: { label: "Choy", left: 173, progress: 0.58 } };
+            root.demo = { timer: { label: I18n.t("island.demoTimerLabel"), left: 173, progress: 0.58 } };
             break;
         case "alarm":
         case "gta":
