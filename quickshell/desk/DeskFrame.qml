@@ -217,6 +217,10 @@ Item {
             DeskLayout.clearGuides();
             if (!dragArea.held)
                 return;
+            if (frame.fieldWidth <= 0 || frame.fieldHeight <= 0) {
+                dragArea.held = false;
+                return;
+            }
 
             const nx = (frame.dragX + frame.width / 2) / frame.fieldWidth;
             const ny = (frame.dragY + frame.height / 2) / frame.fieldHeight;

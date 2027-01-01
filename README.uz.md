@@ -7,7 +7,7 @@
 **Arch Linux + Hyprland uchun modulli, qurilmaga moslashadigan Quickshell ish stoli muhiti**
 
 [![CI](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml/badge.svg)](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.1.27-7e9ec9)
+![Version](https://img.shields.io/badge/version-4.1.28-7e9ec9)
 ![License](https://img.shields.io/badge/license-GPL--3.0-88b392)
 ![Platform](https://img.shields.io/badge/Arch_Linux-Hyprland-1793d1?logo=archlinux&logoColor=white)
 
@@ -17,7 +17,13 @@
 
 ---
 
-## v4.1.26 yangiliklari
+## v4.1.28 yangiliklari
+
+- **`services/Weather.qml`:** `wttr.in` so'rovidagi ikki marta `encodeURIComponent` xatosi tuzatildi va takrorlangan `glyph` mantiqi `glyphFor()` ga ulandi.
+- **`desk/DeskFrame.qml`:** Sudrashni qo'yib yuborishda `fieldWidth`/`fieldHeight <= 0` himoyasi qo'shildi (`NaN`/`Infinity` koordinata saqlanishining oldi olindi).
+- **`bin/hyprhub-doctor`:** 4 ta eski fayl yo'li hozirgi tuzilishga (`hyprland.lua`, `hardware.lua`, `shell.qml`, `lang/uz.json`) yangilandi.
+
+## Avvalgi: v4.1.26
 
 - **Tizim markazi va Tezkor boshqaruv ajratildi (`HubPanel.qml`):** Chapdagi **Tizim markazi** dan Wi-Fi, Bluetooth, Audio chiqish, Mikrofon, Ekran yozuvi, Ovoz va Yorqinlik slayderlari, Qidiruv hamda Batareya olib tashlandi (barchasi o‘ngdagi **Tezkor boshqaruv** da qoldi). Endi Tizim markazida CPU/GPU/RAM, Monitor menejeri va Quvvat profili bilan birga tezkor tema almashtirish (`Dusk Slate` / `Matte Graphite`), jonli sozlamalar tugmalari (Tungi o‘qish, Dock, Minimal rejim, Panel joyi, Sokin harakat, UI ovozlari) va barcha Sozlamalar bo‘limlariga bir bosishda o‘tish mavjud.
 

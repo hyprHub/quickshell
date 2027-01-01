@@ -111,18 +111,7 @@ Singleton {
         return "󰖐";
     }
 
-    readonly property string glyph: {
-        const c = root.code;
-        if (c === 113) return root.day ? "󰖙" : "󰖔";
-        if (c === 116 || c === 119) return root.day ? "󰖕" : "󰼱";
-        if (c === 122 || c === 143) return "󰖐";
-        if (c >= 176 && c <= 293) return "󰖗";
-        if (c >= 296 && c <= 314) return "󰖖";
-        if (c >= 317 && c <= 377) return "󰖘";
-        if (c >= 386 && c <= 395) return "󰙾";
-        if (c === 248 || c === 260) return "󰖑";
-        return "󰖐";
-    }
+    readonly property string glyph: root.glyphFor(root.code, root.day)
 
     readonly property color tint: {
         const c = root.code;
@@ -146,7 +135,7 @@ Singleton {
         id: fetch
 
         command: ["curl", "-sf", "--proto", "=https", "--max-time", "12",
-                  "https://wttr.in/" + encodeURIComponent(root.place || "") + "?format=j1"]
+                  "https://wttr.in/" + (root.place || "") + "?format=j1"]
 
         stdout: StdioCollector {
             onStreamFinished: {

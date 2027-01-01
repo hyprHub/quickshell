@@ -7,7 +7,7 @@
 **A modular, hardware-aware Quickshell desktop for Arch Linux + Hyprland**
 
 [![CI](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml/badge.svg)](https://github.com/hyprHub/quickshell/actions/workflows/ci.yml)
-![Version](https://img.shields.io/badge/version-4.1.27-7e9ec9)
+![Version](https://img.shields.io/badge/version-4.1.28-7e9ec9)
 ![License](https://img.shields.io/badge/license-GPL--3.0-88b392)
 ![Platform](https://img.shields.io/badge/Arch_Linux-Hyprland-1793d1?logo=archlinux&logoColor=white)
 
@@ -17,7 +17,13 @@
 
 ---
 
-## What's new in v4.1.26
+## What's new in v4.1.28
+
+- **`services/Weather.qml`:** Fixed double `encodeURIComponent` in `wttr.in` URLs (so cities with spaces or apostrophes fetch properly) and removed duplicated `glyph` logic.
+- **`desk/DeskFrame.qml`:** Added `fieldWidth`/`fieldHeight <= 0` guard on drag release to prevent persisting `NaN`/`Infinity` coordinates.
+- **`bin/hyprhub-doctor`:** Updated the 4 legacy file paths to match the current layout (`hyprland.lua`, `hardware.lua`, `shell.qml`, `lang/uz.json`).
+
+## Previous: v4.1.26
 
 - **Distinct System Center vs. Quick Control (`HubPanel.qml`):** Removed Wi-Fi, Bluetooth, Audio output, Microphone, Screen recording, Volume/Brightness sliders, Search, and Battery from the left **System Center** panel so they stay exclusive to **Quick Control**. System Center now provides instant theme switching (`Dusk Slate` / `Matte Graphite`), quick Settings toggles (Night reading, Dock, Minimal mode, Bar position, Reduced motion, UI sounds), and one-tap jumps to every Settings tab alongside CPU/GPU/RAM, Monitor manager, and Power profile.
 

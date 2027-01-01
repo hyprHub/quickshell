@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# HyprHub diagnostics, v4.1.25. GPL-3.0. Read-only unless --fix is passed.
+# HyprHub diagnostics, v4.1.28. GPL-3.0. Read-only unless --fix is passed.
 set -uo pipefail
 
 FIX_MODE=false
@@ -27,8 +27,8 @@ for cmd in hyprctl quickshell matugen kitty hyprpaper nmcli bluetoothctl wpctl b
     fi
 done
 
-for file in "$HOME/.config/hypr/config/colors.conf" "$HOME/.config/hypr/config/mode.conf" \
-    "$HOME/.config/quickshell/hyprhub/shell.qml" "$HOME/.config/quickshell/hyprhub/lang/uz.json"; do
+for file in "$HOME/.config/hypr/hyprland.lua" "$HOME/.config/hypr/hyprhub/hardware.lua" \
+    "$HOME/.config/quickshell/shell.qml" "$HOME/.config/quickshell/lang/uz.json"; do
     if [[ -L "$file" ]]; then
         printf 'WARN     symlink:%s (kutilmagan symlink)\n' "$file"
         warns=$((warns + 1))
